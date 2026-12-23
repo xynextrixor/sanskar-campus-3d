@@ -31,25 +31,21 @@ public static class EnhanceCampus3D
 
         int bumpedMaterials = Apply3DNormalsToCampus(campus, asphaltNormal, grassNormal, concreteNormal);
 
-        // 2. Add 3D Roof Parapet Ledges to Buildings so silhouettes look architectural
-        int roofLedges = AddBuildingRoofLedges(campus, detailsRoot.transform);
-
-        // 3. Add 3D Raised Road Curbs + Glowing Streetlights along Main Boulevard & Cross Road
+        // 2. Add 3D Raised Road Curbs + Glowing Streetlights along Main Boulevard & Cross Road
         int propsAdded = AddCurbsAndStreetlights(detailsRoot.transform);
 
-        // 4. Add 3D Main Gate Entrance Arch (x = -94, z = -76)
+        // 3. Add 3D Main Gate Entrance Arch (x = -94, z = -76)
         AddMainGateArch(detailsRoot.transform);
 
-        // 5. Boost SSAO contact shadows & sun crispness for strong 3D depth
+        // 4. Boost SSAO contact shadows & sun crispness for strong 3D depth
         Boost3DShadowsAndAO();
 
         AssetDatabase.SaveAssets();
-        Debug.Log($"[Sanskar 3D] Enhanced {bumpedMaterials} materials with 3D normals, added {roofLedges} roof ledges & {propsAdded} 3D curbs/lamps.");
+        Debug.Log($"[Sanskar 3D] Enhanced {bumpedMaterials} materials with 3D normals, added {propsAdded} 3D curbs/lamps.");
 
         SetupWholeGame.ShowDialog(
             "3D Depth & Realism Applied!",
             $"• Added 3D surface normal maps to {bumpedMaterials} campus materials\n" +
-            $"• Added {roofLedges} 3D building roof ledges & trims\n" +
             $"• Built {propsAdded} 3D road curbs, glowing streetlights & Main Gate Arch\n" +
             "• Boosted 3D Ambient Occlusion (SSAO) & shadow depth\n\n" +
             "Press Ctrl+S to save, then hit PLAY!",
@@ -84,8 +80,12 @@ public static class EnhanceCampus3D
 
                 if (m.HasProperty("_Smoothness"))
                 {
-                    if (isRoad) m.SetFloat("_Smoothness", 0.38f);
-                    else if (isGrass) m.SetFloat("_Smoothness", 0.12f);
+                    if (isRoad) m.SetFloat("_Smoothness", 0.12f);
+                    else if (isGrass) m.SetFloat("_Smoothness", 0.05f);
+                }
+                if (m.HasProperty("_Metallic") && (isRoad || isGrass))
+                {
+                    m.SetFloat("_Metallic", 0f);
                 }
 
                 EditorUtility.SetDirty(m);

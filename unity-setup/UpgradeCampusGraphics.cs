@@ -240,44 +240,32 @@ public static class UpgradeCampusGraphics
 
     private static void SetupGoldenSkyAndSun()
     {
-        // Prefer FastSky Procedural Sky & Clouds if imported!
-        Material fastSky = AssetDatabase.LoadAssetAtPath<Material>("Assets/FastSky/Materials/RealisticSky.mat");
-        if (fastSky == null)
-            fastSky = AssetDatabase.LoadAssetAtPath<Material>("Assets/FastSky/Materials/StylisedSky.mat");
-
-        if (fastSky != null)
+        // Bright sunny procedural skybox (clean daytime sky + golden sun)
+        string skyPath = "Assets/Materials/GoldenCampusSkybox.mat";
+        Material skyMat = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+        if (skyMat == null)
         {
-            RenderSettings.skybox = fastSky;
-        }
-        else
-        {
-            // Fallback: procedural golden skybox material
-            string skyPath = "Assets/Materials/GoldenCampusSkybox.mat";
-            Material skyMat = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
-            if (skyMat == null)
+            Shader s = Shader.Find("Skybox/Procedural");
+            if (s != null)
             {
-                Shader s = Shader.Find("Skybox/Procedural");
-                if (s != null)
-                {
-                    skyMat = new Material(s);
-                    AssetDatabase.CreateAsset(skyMat, skyPath);
-                }
-            }
-            if (skyMat != null)
-            {
-                skyMat.SetFloat("_SunDisk", 2f); // High Quality sun disc
-                skyMat.SetFloat("_SunSize", 0.032f);
-                skyMat.SetFloat("_SunSizeConvergence", 6f);
-                skyMat.SetFloat("_AtmosphereThickness", 1.18f);
-                skyMat.SetColor("_SkyTint", new Color(0.45f, 0.64f, 0.90f, 1f));
-                skyMat.SetColor("_GroundColor", new Color(0.48f, 0.42f, 0.34f, 1f));
-                skyMat.SetFloat("_Exposure", 1.18f);
-                EditorUtility.SetDirty(skyMat);
-                RenderSettings.skybox = skyMat;
+                skyMat = new Material(s);
+                AssetDatabase.CreateAsset(skyMat, skyPath);
             }
         }
+        if (skyMat != null)
+        {
+            skyMat.SetFloat("_SunDisk", 2f);
+            skyMat.SetFloat("_SunSize", 0.032f);
+            skyMat.SetFloat("_SunSizeConvergence", 6f);
+            skyMat.SetFloat("_AtmosphereThickness", 1.15f);
+            skyMat.SetColor("_SkyTint", new Color(0.46f, 0.68f, 0.94f, 1f));
+            skyMat.SetColor("_GroundColor", new Color(0.48f, 0.45f, 0.38f, 1f));
+            skyMat.SetFloat("_Exposure", 1.25f);
+            EditorUtility.SetDirty(skyMat);
+            RenderSettings.skybox = skyMat;
+        }
 
-        // Crisp afternoon sun matching FastSky clouds
+        // Bright warm afternoon sun
         Light sun = RenderSettings.sun;
         if (sun == null)
         {
@@ -288,22 +276,22 @@ public static class UpgradeCampusGraphics
         }
         if (sun != null)
         {
-            sun.transform.rotation = Quaternion.Euler(34f, -44f, 0f);
-            sun.color = fastSky != null ? new Color(1.0f, 0.96f, 0.90f) : new Color(1.0f, 0.89f, 0.72f);
-            sun.intensity = fastSky != null ? 2.4f : 2.65f;
+            sun.transform.rotation = Quaternion.Euler(36f, -44f, 0f);
+            sun.color = new Color(1.0f, 0.95f, 0.86f);
+            sun.intensity = 2.6f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.86f;
+            sun.shadowStrength = 0.85f;
             RenderSettings.sun = sun;
             EditorUtility.SetDirty(sun);
         }
 
-        // Natural horizon fog blending distant fields seamlessly with FastSky
+        // Soft daytime horizon fog
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = fastSky != null ? new Color(0.76f, 0.84f, 0.92f) : new Color(0.84f, 0.78f, 0.68f);
-        RenderSettings.fogDensity = fastSky != null ? 0.0011f : 0.00145f;
+        RenderSettings.fogColor = new Color(0.76f, 0.83f, 0.90f);
+        RenderSettings.fogDensity = 0.0011f;
         RenderSettings.ambientMode = AmbientMode.Skybox;
-        RenderSettings.ambientIntensity = 1.05f;
+        RenderSettings.ambientIntensity = 1.2f;
         RenderSettings.reflectionIntensity = 1.0f;
     }
 
