@@ -257,10 +257,10 @@ public static class UpgradeCampusGraphics
             skyMat.SetFloat("_SunDisk", 2f);
             skyMat.SetFloat("_SunSize", 0.032f);
             skyMat.SetFloat("_SunSizeConvergence", 6f);
-            skyMat.SetFloat("_AtmosphereThickness", 1.15f);
-            skyMat.SetColor("_SkyTint", new Color(0.46f, 0.68f, 0.94f, 1f));
-            skyMat.SetColor("_GroundColor", new Color(0.48f, 0.45f, 0.38f, 1f));
-            skyMat.SetFloat("_Exposure", 1.25f);
+            skyMat.SetFloat("_AtmosphereThickness", 0.62f);
+            skyMat.SetColor("_SkyTint", new Color(0.32f, 0.58f, 0.92f, 1f));
+            skyMat.SetColor("_GroundColor", new Color(0.24f, 0.34f, 0.20f, 1f));
+            skyMat.SetFloat("_Exposure", 1.15f);
             EditorUtility.SetDirty(skyMat);
             RenderSettings.skybox = skyMat;
         }

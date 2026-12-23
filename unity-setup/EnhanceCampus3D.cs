@@ -31,17 +31,20 @@ public static class EnhanceCampus3D
 
         int bumpedMaterials = Apply3DNormalsToCampus(campus, asphaltNormal, grassNormal, concreteNormal);
 
-        // 2. Add 3D Raised Road Curbs + Glowing Streetlights along Main Boulevard & Cross Road
+        // 2. Build solid URP Grass Ground + Asphalt Roads + Parking Lots + Dashed Lines
+        int groundRoadsAdded = BuildUnityGroundAndRoads(detailsRoot.transform, grassNormal, asphaltNormal);
+
+        // 3. Add 3D Raised Road Curbs + Glowing Streetlights along Main Boulevard & Cross Road
         int propsAdded = AddCurbsAndStreetlights(detailsRoot.transform);
 
-        // 3. Add 3D Main Gate Entrance Arch (x = -94, z = -76)
+        // 4. Add 3D Main Gate Entrance Arch (x = -94, z = -76)
         AddMainGateArch(detailsRoot.transform);
 
-        // 4. Boost SSAO contact shadows & sun crispness for strong 3D depth
+        // 5. Boost SSAO contact shadows & sun crispness for strong 3D depth
         Boost3DShadowsAndAO();
 
         AssetDatabase.SaveAssets();
-        Debug.Log($"[Sanskar 3D] Enhanced {bumpedMaterials} materials with 3D normals, added {propsAdded} 3D curbs/lamps.");
+        Debug.Log($"[Sanskar 3D] Built {groundRoadsAdded} ground/road meshes, enhanced {bumpedMaterials} materials, added {propsAdded} curbs/lamps.");
 
         SetupWholeGame.ShowDialog(
             "3D Depth & Realism Applied!",
@@ -197,6 +200,165 @@ public static class EnhanceCampus3D
         CreateBox("Pillar_R", arch.transform, new Vector3( 6.5f, 3.2f, 0f), new Vector3(1.5f, 6.4f, 1.5f), stoneMat);
         CreateBox("TopBeam",  arch.transform, new Vector3( 0.0f, 6.3f, 0f), new Vector3(15.2f, 1.4f, 1.8f), beamMat);
         CreateBox("GoldTrim", arch.transform, new Vector3( 0.0f, 7.1f, 0f), new Vector3(15.6f, 0.25f, 2.0f), goldMat);
+    }
+
+    private static int BuildUnityGroundAndRoads(Transform parent, Texture2D grassNormal, Texture2D asphaltNormal)
+    {
+        GameObject grRoot = new GameObject("Campus_Ground_And_Roads_3D");
+        grRoot.transform.SetParent(parent, false);
+        int count = 0;
+
+        // Lush Grass Ground Texture + Material (600m x 600m)
+        Texture2D grassTex = CreateGrassAlbedoTexture(512);
+        Material grassMat = MakeURPMaterial(Color.white, 0.06f, 0f);
+        if (grassMat.HasProperty("_BaseMap"))
+        {
+            grassMat.SetTexture("_BaseMap", grassTex);
+            grassMat.SetTextureScale("_BaseMap", new Vector2(45f, 45f));
+        }
+        if (grassMat.HasProperty("_BumpMap"))
+        {
+            grassMat.SetTexture("_BumpMap", grassNormal);
+            grassMat.SetFloat("_BumpScale", 0.7f);
+            grassMat.EnableKeyword("_NORMALMAP");
+        }
+
+        // Asphalt Road Texture + Material
+        Texture2D roadTex = CreateAsphaltAlbedoTexture(256);
+        Material roadMat = MakeURPMaterial(Color.white, 0.14f, 0f);
+        if (roadMat.HasProperty("_BaseMap"))
+        {
+            roadMat.SetTexture("_BaseMap", roadTex);
+            roadMat.SetTextureScale("_BaseMap", new Vector2(18f, 4f));
+        }
+        if (roadMat.HasProperty("_BumpMap"))
+        {
+            roadMat.SetTexture("_BumpMap", asphaltNormal);
+            roadMat.SetFloat("_BumpScale", 0.55f);
+            roadMat.EnableKeyword("_NORMALMAP");
+        }
+
+        Material lineMat = MakeURPMaterial(new Color(0.94f, 0.94f, 0.92f), 0.2f, 0f);
+
+        // 1. Whole Campus Grass Ground Plane (top at y = 0.0)
+        GameObject ground = CreateNoColBox("Whole_Campus_GrassGround", grRoot.transform, new Vector3(0f, -0.05f, 15f), new Vector3(650f, 0.10f, 650f), grassMat);
+        count++;
+
+        // 2. Main Boulevard (x: -84..102, z: 0, width: 10.5m)
+        CreateRoadSegment("Road_MainBoulevard", grRoot.transform, new Vector3(9f, 0.012f, 0f), new Vector3(186f, 0.024f, 10.5f), 0f, roadMat, lineMat, true);
+        count++;
+
+        // 3. Central Cross Road (x: 0, z: -64..136, width: 9.5m)
+        CreateRoadSegment("Road_CentralCross", grRoot.transform, new Vector3(0f, 0.013f, 36f), new Vector3(200f, 0.024f, 9.5f), 90f, roadMat, lineMat, true);
+        count++;
+
+        // 4. West Spine Road (x: -96, z: -62..148, width: 9.0m)
+        CreateRoadSegment("Road_WestSpine", grRoot.transform, new Vector3(-96f, 0.012f, 43f), new Vector3(210f, 0.024f, 9.0f), 90f, roadMat, lineMat, true);
+        count++;
+
+        // 5. East Outer Road (x: 92, z: -72..102, width: 8.5m)
+        CreateRoadSegment("Road_EastOuter", grRoot.transform, new Vector3(92f, 0.012f, 15f), new Vector3(174f, 0.024f, 8.5f), 90f, roadMat, lineMat, true);
+        count++;
+
+        // 6. Main Gate Approach Road (x: -94, z: -90..-10, width: 12m)
+        CreateRoadSegment("Road_MainGateApproach", grRoot.transform, new Vector3(-94f, 0.013f, -50f), new Vector3(80f, 0.024f, 12f), 90f, roadMat, lineMat, true);
+        count++;
+
+        // 7. N.H. 24 Highway (anchor -94, -96, angle 0.24 rad)
+        CreateRoadSegment("Road_NH24_Highway", grRoot.transform, new Vector3(-94f, 0.014f, -96f), new Vector3(520f, 0.026f, 24f), -0.24f * Mathf.Rad2Deg, roadMat, lineMat, true);
+        count++;
+
+        // 8. All 6 Parking Lots
+        CreateNoColBox("Parking_MainGate",  grRoot.transform, new Vector3(-94f, 0.011f, -64f), new Vector3(24f, 0.022f, 18f), roadMat);
+        CreateNoColBox("Parking_North",     grRoot.transform, new Vector3(-64f, 0.011f, -72f), new Vector3(22f, 0.022f, 10f), roadMat);
+        CreateNoColBox("Parking_Pharmacy",  grRoot.transform, new Vector3( 64f, 0.011f, -10f), new Vector3(26f, 0.022f, 10f), roadMat);
+        CreateNoColBox("Parking_SCET_East", grRoot.transform, new Vector3( 80f, 0.011f,  50f), new Vector3(11f, 0.022f, 68f), roadMat);
+        CreateNoColBox("Parking_NE_Donut",  grRoot.transform, new Vector3(124f, 0.011f, -56f), new Vector3(42f, 0.022f, 14f), roadMat);
+        CreateNoColBox("Parking_WestBldg",  grRoot.transform, new Vector3(-116f, 0.011f, 16f), new Vector3(20f, 0.022f, 10f), roadMat);
+        count += 6;
+
+        return count;
+    }
+
+    private static void CreateRoadSegment(string name, Transform parent, Vector3 pos, Vector3 scale, float yawDeg, Material roadMat, Material lineMat, bool dashedCenter)
+    {
+        GameObject seg = new GameObject(name);
+        seg.transform.SetParent(parent, false);
+        seg.transform.position = pos;
+        seg.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+        CreateNoColBox("Asphalt", seg.transform, Vector3.zero, scale, roadMat);
+
+        if (dashedCenter)
+        {
+            float len = scale.x;
+            for (float d = -len * 0.48f; d <= len * 0.48f; d += 7f)
+            {
+                CreateNoColBox("Dash", seg.transform, new Vector3(d, scale.y * 0.52f, 0f), new Vector3(3.2f, 0.008f, 0.22f), lineMat);
+            }
+        }
+    }
+
+    private static GameObject CreateNoColBox(string name, Transform parent, Vector3 localPos, Vector3 localScale, Material mat)
+    {
+        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        go.name = name;
+        Collider c = go.GetComponent<Collider>();
+        if (c != null) Object.DestroyImmediate(c);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        go.transform.localScale = localScale;
+        Renderer r = go.GetComponent<Renderer>();
+        if (r != null)
+        {
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = true;
+        }
+        return go;
+    }
+
+    private static Texture2D CreateGrassAlbedoTexture(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
+        tex.wrapMode = TextureWrapMode.Repeat;
+        tex.filterMode = FilterMode.Trilinear;
+        tex.anisoLevel = 16;
+        System.Random rng = new System.Random(101);
+        Color[] px = new Color[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                float n = (float)rng.NextDouble();
+                float patch = Mathf.PerlinNoise(x * 0.03f, y * 0.03f);
+                float g = Mathf.Lerp(0.36f, 0.56f, patch * 0.7f + n * 0.3f);
+                float r = g * 0.46f;
+                float b = g * 0.26f;
+                px[y * size + x] = new Color(r, g, b, 1f);
+            }
+        }
+        tex.SetPixels(px);
+        tex.Apply(true, false);
+        return tex;
+    }
+
+    private static Texture2D CreateAsphaltAlbedoTexture(int size)
+    {
+        Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
+        tex.wrapMode = TextureWrapMode.Repeat;
+        tex.filterMode = FilterMode.Trilinear;
+        tex.anisoLevel = 16;
+        System.Random rng = new System.Random(202);
+        Color[] px = new Color[size * size];
+        for (int i = 0; i < px.Length; i++)
+        {
+            float v = 0.20f + (float)rng.NextDouble() * 0.06f;
+            px[i] = new Color(v, v, v + 0.01f, 1f);
+        }
+        tex.SetPixels(px);
+        tex.Apply(true, false);
+        return tex;
     }
 
     private static void CreateBox(string name, Transform parent, Vector3 localPos, Vector3 localScale, Material mat)

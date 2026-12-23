@@ -24,18 +24,23 @@ public static class SetupCampusGrass
         int count = 0;
 
         // 1. Central Lawn (around Gazebo at -44, -36)
-        count += ScatterZone(grassRoot.transform, "CentralLawn", -75f, -13f, -55f, -17f, 220,
+        count += ScatterZone(grassRoot.transform, "CentralLawn", -75f, -13f, -55f, -17f, 450,
             pos => Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-44f, -36f)) > 7.2f,
             importedGrass, sharedMesh, sharedMat, rng);
 
         // 2. Sports / Cricket Ground outer grass
-        count += ScatterZone(grassRoot.transform, "SportsGround", -80f, -16f, 16f, 88f, 180,
+        count += ScatterZone(grassRoot.transform, "SportsGround", -80f, -16f, 16f, 88f, 420,
             pos => Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-48f, 52f)) > 12f,
             importedGrass, sharedMesh, sharedMat, rng);
 
         // 3. SCAP Landscaped Quad
-        count += ScatterZone(grassRoot.transform, "SCAPQuad", 14f, 50f, -66f, -16f, 140,
+        count += ScatterZone(grassRoot.transform, "SCAPQuad", 14f, 50f, -66f, -16f, 320,
             pos => true,
+            importedGrass, sharedMesh, sharedMat, rng);
+
+        // 4. Outer Campus Green Belts (North, East, West)
+        count += ScatterZone(grassRoot.transform, "NorthEastBelt", 15f, 110f, 12f, 85f, 260,
+            pos => Mathf.Abs(pos.x - 80f) > 7f && Mathf.Abs(pos.x - 92f) > 6f,
             importedGrass, sharedMesh, sharedMat, rng);
 
         SetupWholeGame.ShowDialog(
