@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#7c1d21" />
+    <title>Sanskar Educational Group — 3D Campus Map</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <canvas id="campus-canvas"></canvas>
+
+    <!-- Loading Splash -->
+    <div id="loading-screen">
+      <div class="loader-card">
+        <div class="loader-badge">SEG</div>
+        <h1>Sanskar Educational Group</h1>
+        <p>Building 3D Campus Map · NH-09 Ghaziabad</p>
+        <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Floating 3D Label Overlay -->
+    <div id="labels-layer"></div>
+
+    <!-- Top HUD -->
+    <header id="top-hud">
+      <div class="brand-chip">
+        <span class="brand-dot"></span>
+        <div class="brand-text">
+          <strong>SEG Campus 3D</strong>
+          <small id="location-readout">Main Gate</small>
+        </div>
+      </div>
+
+      <div class="top-right-group">
+        <div class="hud-actions">
+          <button id="btn-mode" class="icon-btn" title="Switch Mode (Walk / Fly / Map)">Walk</button>
+          <button id="btn-time" class="icon-btn" title="Time of Day">Noon</button>
+          <button id="btn-labels" class="icon-btn active" title="Toggle Building Labels">Tags</button>
+          <button id="btn-places" class="icon-btn" title="Teleport to Landmarks">Places</button>
+          <button id="btn-export" class="icon-btn" title="Export 3D Campus (.glb) for Unity / Blender">GLB ↓</button>
+        </div>
+        <div id="minimap-wrap" title="Tap to toggle Top-Down Map">
+          <canvas id="minimap" width="144" height="164"></canvas>
+          <span class="compass-n">N</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Landmark Quick-Jump Drawer -->
+    <nav id="landmark-bar" class="hidden" aria-label="Campus landmarks"></nav>
+
+    <!-- Subtle control hint (fades after interaction) -->
+    <div id="hint-pill">Drag to look · Joystick or WASD to move</div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls">
+      <div id="joystick-zone">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+      <div id="action-buttons">
+        <button id="btn-up" class="action-btn hidden" aria-label="Fly up">▲</button>
+        <button id="btn-down" class="action-btn hidden" aria-label="Fly down">▼</button>
+        <button id="btn-sprint" class="action-btn" aria-label="Toggle sprint">RUN</button>
+        <button id="btn-jump" class="action-btn primary" aria-label="Jump">JUMP</button>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
