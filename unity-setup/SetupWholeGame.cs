@@ -40,7 +40,10 @@ public static class SetupWholeGame
             // 6. Parked & Moving Low-Poly Cars
             SetupCampusCars.Setup();
 
-            // 7. 3rd-Person Survivalist Playable Character + 18 Animated NPCs (zero pink)
+            // 7. Enterable Buildings with Free Wood Door Pack + Lit Interiors
+            SetupCampusDoorsAndInteriors.Setup();
+
+            // 8. 3rd-Person Survivalist Playable Character + 18 Animated NPCs (zero pink)
             SetupCampusCharacters.Setup();
         }
         finally
@@ -56,6 +59,7 @@ public static class SetupWholeGame
             "• Golden URP Sky, Shadows, Post-FX & 3D Surface Normals\n" +
             "• Real Oak Trees & 540 Lawn Grass Clumps\n" +
             "• Low-Poly Cars on Roads & Parking Lots\n" +
+            "• Enterable Buildings with Interactive Wood Doors & Lit Interiors\n" +
             "• 3rd-Person Survivalist Player + 18 Animated NPCs\n\n" +
             "Press Ctrl+S to save, then hit PLAY (WASD + Shift + Space + Drag Mouse)!",
             "Play Now!"
