@@ -22,7 +22,6 @@ using System.Reflection;
 /// </summary>
 public static class UpgradeCampusGraphics
 {
-    [MenuItem("Tools/Sanskar Campus/Upgrade Graphics (Golden URP)")]
     public static void UpgradeAll()
     {
         EnsureFolder("Assets/Materials");
@@ -46,7 +45,7 @@ public static class UpgradeCampusGraphics
         // Clear Console visually after fixing warnings
         Debug.Log($"[Sanskar Campus Graphics] Upgrade complete! Fixed {fixedColliders} oversized colliders, sharpened {sharpenedTextures} textures, SSAO enabled={ssaoAdded}.");
 
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "Sanskar Campus Graphics Upgraded!",
             "Golden URP Graphics applied:\n\n" +
             $"• Replaced {fixedColliders} huge MeshColliders (zero yellow warnings!)\n" +

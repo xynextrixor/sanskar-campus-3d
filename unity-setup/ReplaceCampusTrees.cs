@@ -15,14 +15,13 @@ using System.Collections.Generic;
 /// </summary>
 public static class ReplaceCampusTrees
 {
-    [MenuItem("Tools/Sanskar Campus/Place Real Oak Trees")]
     public static void PlaceTrees()
     {
         // 1. Find imported Oak / Tree prefab automatically
         GameObject treePrefab = FindTreePrefab();
         if (treePrefab == null)
         {
-            EditorUtility.DisplayDialog(
+            SetupWholeGame.ShowDialog(
                 "Tree Asset Not Imported Yet",
                 "Please import 'Big Oak Tree FREE' into this Unity project first:\n\n" +
                 "1. Window -> Package Manager\n" +
@@ -113,7 +112,7 @@ public static class ReplaceCampusTrees
         FixTreeMaterialsForURP(root);
 
         Selection.activeGameObject = root;
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "Real Trees Added!",
             $"Placed {placed} '{treePrefab.name}' trees around your Sanskar campus!\n" +
             (hiddenOld > 0 ? $"(Hid {hiddenOld} old placeholder tree meshes.)\n\n" : "\n") +
@@ -193,14 +192,13 @@ public static class ReplaceCampusTrees
         return hidden;
     }
 
-    [MenuItem("Tools/Sanskar Campus/Fix Pink Tree Materials")]
     public static void FixPinkMaterialsMenu()
     {
         int fixedCount = FixAllTreeAssetsForURP();
         GameObject root = GameObject.Find("Campus_RealTrees");
         if (root != null) FixTreeMaterialsForURP(root);
         AssetDatabase.SaveAssets();
-        EditorUtility.DisplayDialog("Tree Materials Fixed!", $"Converted {fixedCount} tree materials to URP Lit (zero pink trees!).", "Awesome!");
+        SetupWholeGame.ShowDialog("Tree Materials Fixed!", $"Converted {fixedCount} tree materials to URP Lit (zero pink trees!).", "Awesome!");
     }
 
     private static int FixAllTreeAssetsForURP()

@@ -28,7 +28,6 @@ public static class SetupCampusCharacters
         new Color(0.58f, 0.40f, 0.29f),
     };
 
-    [MenuItem("Tools/Sanskar Campus/Setup Playable Character & NPCs")]
     public static void Setup()
     {
         List<GameObject> prefabs = FindCharacterPrefabs();
@@ -141,7 +140,7 @@ public static class SetupCampusCharacters
             ? $"• Set imported '{prefabs[0].name}' as your 3rd-person Playable Character!"
             : "• Built a stylized 3rd-person Playable Student Character (with walk animations)!\n  (Tip: If you import a Character Pack later, click this menu again to swap it in!)";
 
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "3rd-Person Player & NPCs Ready!",
             $"{sourceMsg}\n" +
             $"• Spawned {spots.Length} strolling Campus NPCs!\n\n" +

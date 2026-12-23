@@ -8,7 +8,6 @@ using System.Collections.Generic;
 /// </summary>
 public static class SetupCampusGrass
 {
-    [MenuItem("Tools/Sanskar Campus/Add 3D Grass on Lawns")]
     public static void AddGrass()
     {
         GameObject oldRoot = GameObject.Find("Campus_3D_Grass");
@@ -39,7 +38,7 @@ public static class SetupCampusGrass
             pos => true,
             importedGrass, sharedMesh, sharedMat, rng);
 
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "3D Grass Added!",
             $"Scattered {count} 3D grass clumps across Central Lawn, Sports Ground & SCAP Quad!\n\n" +
             "Press Ctrl+S to save, then hit PLAY!",

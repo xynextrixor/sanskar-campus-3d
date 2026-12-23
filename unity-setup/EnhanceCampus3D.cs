@@ -10,13 +10,12 @@ using System.Collections.Generic;
 /// </summary>
 public static class EnhanceCampus3D
 {
-    [MenuItem("Tools/Sanskar Campus/Enhance 3D Depth & Realism")]
     public static void Enhance()
     {
         GameObject campus = GameObject.Find("SanskarCampus_Root");
         if (campus == null)
         {
-            EditorUtility.DisplayDialog("Campus Not Found", "Could not find 'SanskarCampus_Root' in the scene.", "OK");
+            SetupWholeGame.ShowDialog("Campus Not Found", "Could not find 'SanskarCampus_Root' in the scene.", "OK");
             return;
         }
 
@@ -47,7 +46,7 @@ public static class EnhanceCampus3D
         AssetDatabase.SaveAssets();
         Debug.Log($"[Sanskar 3D] Enhanced {bumpedMaterials} materials with 3D normals, added {roofLedges} roof ledges & {propsAdded} 3D curbs/lamps.");
 
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "3D Depth & Realism Applied!",
             $"• Added 3D surface normal maps to {bumpedMaterials} campus materials\n" +
             $"• Added {roofLedges} 3D building roof ledges & trims\n" +

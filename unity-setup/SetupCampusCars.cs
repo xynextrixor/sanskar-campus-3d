@@ -31,7 +31,6 @@ public static class SetupCampusCars
         new Color(0.55f, 0.58f, 0.62f), // Silver
     };
 
-    [MenuItem("Tools/Sanskar Campus/Add Cars on Roads & Parking")]
     public static void Setup()
     {
         List<GameObject> importedCars = FindImportedVehiclePrefabs();
@@ -127,7 +126,7 @@ public static class SetupCampusCars
             trafficCount++;
         }
 
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "Cars Added to Roads & Parking!",
             $"• Placed {parkedCount} parked cars across all 6 campus parking lots!\n" +
             $"• Added {trafficCount} moving cars & college buses on campus roads and N.H. 24!\n\n" +

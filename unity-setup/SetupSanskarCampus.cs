@@ -14,7 +14,6 @@ using UnityEngine.Rendering;
 /// </summary>
 public static class SetupSanskarCampus
 {
-    [MenuItem("Tools/Sanskar Campus/Auto-Setup Campus")]
     public static void RunSetup()
     {
         // 1. Find the exported campus model (supports glTFast / UnityGLTF / FBX)
@@ -32,7 +31,7 @@ public static class SetupSanskarCampus
 
         if (campusPrefab == null)
         {
-            EditorUtility.DisplayDialog(
+            SetupWholeGame.ShowDialog(
                 "Campus Model Not Found",
                 "Please drag 'sanskar-campus.glb' into Assets/Models/ first (and install 'glTFast' via Package Manager: com.unity.cloud.gltfast), then click Auto-Setup again!",
                 "OK"
@@ -130,7 +129,7 @@ public static class SetupSanskarCampus
         ctrl.playerCamera = mainCam.transform;
 
         Selection.activeGameObject = player;
-        EditorUtility.DisplayDialog(
+        SetupWholeGame.ShowDialog(
             "Sanskar Campus Ready!",
             $"Setup complete!\n\n- Added {colliderCount} colliders\n- Configured sunlit lighting, fog & Reflection Probe\n- Spawned CampusPlayer at Roundabout 1\n\nPress PLAY (▶) to walk your college in Unity!",
             "Awesome!"
