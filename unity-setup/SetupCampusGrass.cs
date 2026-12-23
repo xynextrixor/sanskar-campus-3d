@@ -18,7 +18,7 @@ public static class SetupCampusGrass
         bool useImported = importedGrass.Count > 0;
 
         Mesh sharedMesh = useImported ? null : CreateCrossedGrassMesh();
-        Material sharedMat = useImported ? null : CreateGrassURPMaterial();
+        List<Material> grassMats = useImported ? null : CreateGrassURPMaterials();
 
         System.Random rng = new System.Random(2026);
         int count = 0;
@@ -26,22 +26,22 @@ public static class SetupCampusGrass
         // 1. Central Lawn (around Gazebo at -44, -36)
         count += ScatterZone(grassRoot.transform, "CentralLawn", -75f, -13f, -55f, -17f, 450,
             pos => Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-44f, -36f)) > 7.2f,
-            importedGrass, sharedMesh, sharedMat, rng);
+            importedGrass, sharedMesh, grassMats, rng);
 
         // 2. Sports / Cricket Ground outer grass
         count += ScatterZone(grassRoot.transform, "SportsGround", -80f, -16f, 16f, 88f, 420,
             pos => Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-48f, 52f)) > 12f,
-            importedGrass, sharedMesh, sharedMat, rng);
+            importedGrass, sharedMesh, grassMats, rng);
 
         // 3. SCAP Landscaped Quad
         count += ScatterZone(grassRoot.transform, "SCAPQuad", 14f, 50f, -66f, -16f, 320,
             pos => true,
-            importedGrass, sharedMesh, sharedMat, rng);
+            importedGrass, sharedMesh, grassMats, rng);
 
         // 4. Outer Campus Green Belts (North, East, West)
         count += ScatterZone(grassRoot.transform, "NorthEastBelt", 15f, 110f, 12f, 85f, 260,
             pos => Mathf.Abs(pos.x - 80f) > 7f && Mathf.Abs(pos.x - 92f) > 6f,
-            importedGrass, sharedMesh, sharedMat, rng);
+            importedGrass, sharedMesh, grassMats, rng);
 
         SetupWholeGame.ShowDialog(
             "3D Grass Added!",
@@ -59,7 +59,7 @@ public static class SetupCampusGrass
         System.Predicate<Vector3> allowPos,
         List<GameObject> importedPrefabs,
         Mesh sharedMesh,
-        Material sharedMat,
+        List<Material> grassMats,
         System.Random rng)
     {
         GameObject zoneObj = new GameObject(zoneName);
@@ -97,7 +97,7 @@ public static class SetupCampusGrass
                 MeshFilter mf = tuft.AddComponent<MeshFilter>();
                 mf.sharedMesh = sharedMesh;
                 MeshRenderer mr = tuft.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = sharedMat;
+                mr.sharedMaterial = grassMats[placed % grassMats.Count];
                 mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             placed++;
@@ -144,7 +144,56 @@ public static class SetupCampusGrass
         return m;
     }
 
-    private static Material CreateGrassURPMaterial()
+    private static List<Material> CreateGrassURPMaterials()
+    {
+        var mats = new List<Material>();
+        Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+        if (urpLit == null) urpLit = Shader.Find("Standard");
+
+        // Load real HD Grass & Flower textures from GrassFlowersFREE if present!
+        string[] paths =
+        {
+            "Assets/ALP_Assets/GrassFlowersFREE/Textures/GrassFlowers/grass01.tga",
+            "Assets/ALP_Assets/GrassFlowersFREE/Textures/GrassFlowers/grass02.tga",
+            "Assets/ALP_Assets/GrassFlowersFREE/Textures/GrassFlowers/grassFlower01.tga",
+            "Assets/ALP_Assets/GrassFlowersFREE/Textures/GrassFlowers/grassFlower02.tga",
+            "Assets/ALP_Assets/GrassFlowersFREE/Textures/GrassFlowers/grassFlower03.tga",
+            "Assets/ALP_Assets/GrassFlowersFREE/Textures/GrassFlowers/grassFlower05.tga",
+        };
+
+        foreach (string p in paths)
+        {
+            Texture2D tex = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            if (tex != null)
+            {
+                tex.wrapMode = TextureWrapMode.Clamp;
+                tex.filterMode = FilterMode.Trilinear;
+                tex.anisoLevel = 8;
+                mats.Add(BuildAlphaCutoutGrassMat(urpLit, tex));
+            }
+        }
+
+        if (mats.Count == 0)
+            mats.Add(BuildAlphaCutoutGrassMat(urpLit, CreateFallbackGrassTexture()));
+
+        return mats;
+    }
+
+    private static Material BuildAlphaCutoutGrassMat(Shader urpLit, Texture2D tex)
+    {
+        Material m = new Material(urpLit);
+        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
+        if (m.HasProperty("_AlphaClip")) m.SetFloat("_AlphaClip", 1f);
+        if (m.HasProperty("_Cutoff")) m.SetFloat("_Cutoff", 0.35f);
+        if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.12f);
+        m.EnableKeyword("_ALPHATEST_ON");
+        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
+        return m;
+    }
+
+    private static Texture2D CreateFallbackGrassTexture()
     {
         int size = 128;
         Texture2D tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
@@ -154,7 +203,6 @@ public static class SetupCampusGrass
         Color[] px = new Color[size * size];
         for (int i = 0; i < px.Length; i++) px[i] = new Color(0.18f, 0.45f, 0.14f, 0f);
 
-        // Draw 11 tapered grass blades
         System.Random rng = new System.Random(77);
         for (int b = 0; b < 11; b++)
         {
@@ -171,26 +219,12 @@ public static class SetupCampusGrass
                 Color col = Color.Lerp(new Color(0.16f, 0.38f, 0.12f, 1f), new Color(0.42f, 0.68f, 0.24f, 1f), t);
 
                 for (int x = Mathf.Max(0, Mathf.FloorToInt(cx - halfW)); x <= Mathf.Min(size - 1, Mathf.CeilToInt(cx + halfW)); x++)
-                {
                     px[y * size + x] = col;
-                }
             }
         }
         tex.SetPixels(px);
         tex.Apply(true, false);
-
-        Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
-        if (urpLit == null) urpLit = Shader.Find("Standard");
-        Material m = new Material(urpLit);
-        if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", tex);
-        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", Color.white);
-        if (m.HasProperty("_AlphaClip")) m.SetFloat("_AlphaClip", 1f);
-        if (m.HasProperty("_Cutoff")) m.SetFloat("_Cutoff", 0.35f);
-        if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f); // double-sided
-        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.15f);
-        m.EnableKeyword("_ALPHATEST_ON");
-        m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.AlphaTest;
-        return m;
+        return tex;
     }
 
     private static List<GameObject> FindImportedGrassPrefabs()

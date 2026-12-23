@@ -208,13 +208,20 @@ public static class EnhanceCampus3D
         grRoot.transform.SetParent(parent, false);
         int count = 0;
 
-        // Lush Grass Ground Texture + Material (600m x 600m)
-        Texture2D grassTex = CreateGrassAlbedoTexture(512);
+        // Lush Grass Ground Texture + Material (prefer GrassFlowersFREE Ground/Grass01_BigUV.png!)
+        Texture2D grassTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/ALP_Assets/GrassFlowersFREE/Textures/Ground/Grass01_BigUV.png");
+        bool usingALP = grassTex != null;
+        if (!usingALP) grassTex = CreateGrassAlbedoTexture(512);
+        else
+        {
+            grassTex.filterMode = FilterMode.Trilinear;
+            grassTex.anisoLevel = 16;
+        }
         Material grassMat = MakeURPMaterial(Color.white, 0.06f, 0f);
         if (grassMat.HasProperty("_BaseMap"))
         {
             grassMat.SetTexture("_BaseMap", grassTex);
-            grassMat.SetTextureScale("_BaseMap", new Vector2(45f, 45f));
+            grassMat.SetTextureScale("_BaseMap", usingALP ? new Vector2(85f, 85f) : new Vector2(45f, 45f));
         }
         if (grassMat.HasProperty("_BumpMap"))
         {
