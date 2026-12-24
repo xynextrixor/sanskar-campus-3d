@@ -28,6 +28,7 @@ public static class SetupCampusCharacters
         new Color(0.58f, 0.40f, 0.29f),
     };
 
+    [MenuItem("Tools/Sanskar Campus/Add More NPCs Only")]
     public static void Setup()
     {
         List<GameObject> prefabs = FindCharacterPrefabs();
@@ -95,12 +96,28 @@ public static class SetupCampusCharacters
 
         Vector3[] spots =
         {
-            new Vector3(-84, 0, -4), new Vector3(-60, 0, 3), new Vector3(-38, 0, -3),
-            new Vector3(-16, 0, 4), new Vector3(4, 0, -4), new Vector3(24, 0, 6),
+            // Main Boulevard & Central Roundabout
+            new Vector3(-84, 0, -4), new Vector3(-72, 0, 5), new Vector3(-60, 0, 3), new Vector3(-48, 0, -5),
+            new Vector3(-38, 0, -3), new Vector3(-26, 0, 4), new Vector3(-16, 0, 4), new Vector3(-6, 0, -3),
+            new Vector3(4, 0, -4), new Vector3(14, 0, 5), new Vector3(24, 0, 6), new Vector3(32, 0, -4),
+            // SCET Courtyard & Admin/Library
             new Vector3(42, 0, 58), new Vector3(42, 0, 72), new Vector3(34, 0, 64),
+            new Vector3(48, 0, 62), new Vector3(36, 0, 76), new Vector3(52, 0, 70),
+            new Vector3(24, 0, 50), new Vector3(18, 0, 64),
+            // Central Lawn & Gazebo
             new Vector3(-44, 0, -36), new Vector3(-52, 0, -30), new Vector3(-36, 0, -40),
-            new Vector3(28, 0, -28), new Vector3(56, 0, -14), new Vector3(-48, 0, 48),
-            new Vector3(-60, 0, 62), new Vector3(-53, 0, 102), new Vector3(124, 0, 48)
+            new Vector3(-22, 0, -34), new Vector3(-12, 0, -28), new Vector3(-60, 0, -22),
+            // Architecture & Pharmacy / Management
+            new Vector3(28, 0, -28), new Vector3(40, 0, -24), new Vector3(56, 0, -14),
+            new Vector3(68, 0, -22), new Vector3(84, 0, -10), new Vector3(96, 0, 12),
+            // Sports Ground & Cricket Pitch
+            new Vector3(-48, 0, 48), new Vector3(-60, 0, 62), new Vector3(-36, 0, 56),
+            new Vector3(-52, 0, 74), new Vector3(-68, 0, 44),
+            // Hostel Block & Exhibition Ground
+            new Vector3(-53, 0, 102), new Vector3(-44, 0, 96), new Vector3(-64, 0, 98),
+            new Vector3(124, 0, 48), new Vector3(114, 0, 56), new Vector3(128, 0, 34),
+            // Main Gate Entrance Approach
+            new Vector3(-76, 0, -68), new Vector3(-64, 0, -64)
         };
 
         for (int i = 0; i < spots.Length; i++)
