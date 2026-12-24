@@ -125,6 +125,151 @@ public static class SetupCampusGate
         BuildHighwayAndFootOverbridge(root.transform, curbWhite, curbBlack, ironMat, blueBanner, creamStone);
     }
 
+    [MenuItem("Tools/Sanskar Campus/Fix Straight 3-Part NH-24 Highway")]
+    public static void FixStraightThreePartHighway()
+    {
+        // 1. Replace old crooked Road_NH24_Highway with 3 straight East-West road parts
+        GameObject oldHwRoad = GameObject.Find("Road_NH24_Highway");
+        Transform roadParent = oldHwRoad != null ? oldHwRoad.transform.parent : null;
+        if (oldHwRoad != null) Object.DestroyImmediate(oldHwRoad);
+
+        if (roadParent == null)
+        {
+            GameObject gr = GameObject.Find("Campus_Ground_And_Roads_3D");
+            if (gr != null) roadParent = gr.transform;
+            else
+            {
+                GameObject det = GameObject.Find("Campus_3D_Details");
+                if (det != null) roadParent = det.transform;
+            }
+        }
+        if (roadParent == null)
+        {
+            GameObject holder = new GameObject("Campus_NH24_StraightHighway");
+            roadParent = holder.transform;
+        }
+
+        Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+        Material roadMat = new Material(urpLit);
+        roadMat.SetColor("_BaseColor", new Color(0.18f, 0.19f, 0.21f));
+        if (roadMat.HasProperty("_Smoothness")) roadMat.SetFloat("_Smoothness", 0.12f);
+
+        Material lineMat = new Material(urpLit);
+        lineMat.SetColor("_BaseColor", new Color(0.92f, 0.92f, 0.88f));
+        if (lineMat.HasProperty("_Smoothness")) lineMat.SetFloat("_Smoothness", 0.2f);
+
+        GameObject hwRoadRoot = new GameObject("Road_NH24_Highway");
+        hwRoadRoot.transform.SetParent(roadParent, false);
+        hwRoadRoot.transform.position = new Vector3(-20f, 0.015f, -96f);
+        hwRoadRoot.transform.rotation = Quaternion.identity;
+
+        // 3 Straight Parallel Parts (East-West, 520m long):
+        // Part 1: Service Road (College Side, z = +5.5 -> world Z = -90.5, width 8m)
+        CreateBox("NH24_Part1_ServiceRoad", hwRoadRoot.transform, new Vector3(0f, 0f, 5.5f), new Vector3(520f, 0.03f, 8f), roadMat, false);
+        // Part 2: Main Highway Westbound (z = -4.0 -> world Z = -100.0, width 8.5m)
+        CreateBox("NH24_Part2_Westbound", hwRoadRoot.transform, new Vector3(0f, 0f, -4.0f), new Vector3(520f, 0.03f, 8.5f), roadMat, false);
+        // Part 3: Main Highway Eastbound (z = -14.0 -> world Z = -110.0, width 8.5m)
+        CreateBox("NH24_Part3_Eastbound", hwRoadRoot.transform, new Vector3(0f, 0f, -14.0f), new Vector3(520f, 0.03f, 8.5f), roadMat, false);
+
+        // Dashed white lane markings on Part 2 and Part 3
+        for (float lx = -245f; lx <= 245f; lx += 8f)
+        {
+            CreateBox($"LaneDash_P2_{lx:0}", hwRoadRoot.transform, new Vector3(lx, 0.02f, -4.0f), new Vector3(4f, 0.01f, 0.22f), lineMat, false);
+            CreateBox($"LaneDash_P3_{lx:0}", hwRoadRoot.transform, new Vector3(lx, 0.02f, -14.0f), new Vector3(4f, 0.01f, 0.22f), lineMat, false);
+        }
+
+        // 2. Rebuild straight barriers & Foot-Overbridge aligned 100% with the 3 road parts
+        GameObject oldFob = GameObject.Find("NH24_HapurRd_And_FootOverbridge");
+        Transform gateParent = oldFob != null ? oldFob.transform.parent : null;
+        if (oldFob != null) Object.DestroyImmediate(oldFob);
+        if (gateParent == null)
+        {
+            GameObject gate = GameObject.Find("Sanskar_Real_EntryGate");
+            if (gate != null) gateParent = gate.transform;
+            else gateParent = hwRoadRoot.transform;
+        }
+
+        Material curbWhite = MakeURP(new Color(0.92f, 0.92f, 0.90f), 0.25f, 0f);
+        Material curbBlack = MakeURP(new Color(0.12f, 0.12f, 0.14f), 0.25f, 0f);
+        BuildStraightThreePartBarriersAndFOB(gateParent, curbWhite, curbBlack);
+
+        // 3. Align any existing NH-24 moving traffic straight along Part 2 & Part 3
+        GameObject trafficRoot = GameObject.Find("Campus_RoadTraffic");
+        if (trafficRoot != null)
+        {
+            int idx = 0;
+            for (int i = 0; i < trafficRoot.transform.childCount; i++)
+            {
+                Transform c = trafficRoot.transform.GetChild(i);
+                if (!c.name.StartsWith("NH24_")) continue;
+                CampusRoadVehicle v = c.GetComponent<CampusRoadVehicle>();
+                if (v == null) continue;
+                bool forward = (idx % 2) == 0;
+                float worldZ = forward ? (-108.0f - (idx % 2) * 2.2f) : (-98.0f - (idx % 2) * 2.2f);
+                float startX = forward ? -240f : 220f;
+                float endX = forward ? 220f : -240f;
+                v.pointA = new Vector3(startX, 0.02f, worldZ);
+                v.pointB = new Vector3(endX, 0.02f, worldZ);
+                c.position = Vector3.Lerp(v.pointA, v.pointB, (idx % 8) / 8f);
+                c.rotation = Quaternion.LookRotation((v.pointB - v.pointA).normalized, Vector3.up);
+                idx++;
+            }
+        }
+
+        SetupWholeGame.ShowDialog(
+            "Straight 3-Part NH-24 Highway Ready!",
+            "Fixed NH-24 Highway straight East-West and divided it cleanly into 3 parts:\n\n" +
+            "• Part 1: College Service Road\n" +
+            "• Part 2: Main Highway (Westbound)\n" +
+            "• Part 3: Main Highway (Eastbound)\n\n" +
+            "Your buildings, trees, parked cars, and manual edits were NOT touched!\nPress Ctrl+S to save.",
+            "Awesome!"
+        );
+    }
+
+    private static void BuildStraightThreePartBarriersAndFOB(Transform gateRoot, Material curbWhite, Material curbBlack)
+    {
+        GameObject hw = new GameObject("NH24_HapurRd_And_FootOverbridge");
+        hw.transform.SetParent(gateRoot, false);
+        hw.transform.position = new Vector3(-20f, 0f, -96f);
+        hw.transform.rotation = Quaternion.identity;
+
+        Material greenSign = MakeURP(new Color(0.06f, 0.42f, 0.20f), 0.25f, 0f);
+        Material whiteSteel = MakeURP(new Color(0.86f, 0.88f, 0.90f), 0.45f, 0.4f);
+        Material deckMat = MakeURP(new Color(0.55f, 0.56f, 0.58f), 0.2f, 0f);
+        Material apronMat = MakeURP(new Color(0.68f, 0.66f, 0.62f), 0.15f, 0f);
+
+        // Concrete Service Apron right in front of Main Gate (gate center ~ x = -74 world -> -54 local)
+        CreateBox("Gate_Concrete_Apron", hw.transform, new Vector3(-54f, 0.02f, 11.5f), new Vector3(44f, 0.04f, 12f), apronMat, false);
+
+        // 3 Straight Black-and-White Dividers separating the 3 road parts:
+        // - Divider 1 (between Service Road & Part 2 Westbound): z = +0.8 (opening in front of gate -62..-46)
+        // - Divider 2 (Center Median between Part 2 & Part 3): z = -9.0
+        // - Divider 3 (Far Outer Barrier on South edge of Part 3): z = -18.8
+        for (int i = -140; i <= 140; i++)
+        {
+            float bx = i * 1.6f;
+            Material bm = (Mathf.Abs(i) % 2 == 0) ? curbBlack : curbWhite;
+
+            if (bx < -62f || bx > -46f)
+                CreateBox($"SvcBarrier_{i}", hw.transform, new Vector3(bx, 0.45f, 0.8f), new Vector3(1.56f, 0.90f, 0.55f), bm, true);
+
+            CreateBox($"CenterMedian_{i}", hw.transform, new Vector3(bx, 0.48f, -9.0f), new Vector3(1.56f, 0.96f, 0.65f), bm, true);
+            CreateBox($"FarBarrier_{i}", hw.transform, new Vector3(bx, 0.45f, -18.8f), new Vector3(1.56f, 0.90f, 0.55f), bm, true);
+        }
+
+        // Straight Walkable Pedestrian Foot-Overbridge spanning Part 2 & Part 3 (at x = -80 local = -100 world)
+        GameObject fob = new GameObject("NH24_FootOverbridge");
+        fob.transform.SetParent(hw.transform, false);
+        fob.transform.localPosition = new Vector3(-80f, 0f, -9.0f);
+        CreateBox("FOB_Deck", fob.transform, new Vector3(0f, 5.6f, 0f), new Vector3(3.2f, 0.3f, 22f), deckMat, true);
+        CreateBox("FOB_Pillar_N", fob.transform, new Vector3(0f, 2.8f, 10.2f), new Vector3(0.7f, 5.6f, 0.7f), whiteSteel, true);
+        CreateBox("FOB_Pillar_Mid", fob.transform, new Vector3(0f, 2.8f, 0f), new Vector3(0.6f, 5.6f, 0.6f), whiteSteel, true);
+        CreateBox("FOB_Pillar_S", fob.transform, new Vector3(0f, 2.8f, -10.2f), new Vector3(0.7f, 5.6f, 0.7f), whiteSteel, true);
+        CreateBox("FOB_Roof", fob.transform, new Vector3(0f, 8.0f, 0f), new Vector3(3.4f, 0.14f, 22.4f), whiteSteel, false);
+        CreateBox("FOB_Sign", fob.transform, new Vector3(1.65f, 6.7f, 0f), new Vector3(0.12f, 1.3f, 5.0f), greenSign, false);
+    }
+
     private static void BuildHighwayAndFootOverbridge(
         Transform gateRoot, Material curbWhite, Material curbBlack, Material steelMat, Material roofBlue, Material concreteMat)
     {
