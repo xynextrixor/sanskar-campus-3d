@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 
 /// <summary>
 /// Single 1-Click Master Setup for the entire Sanskar Campus 3D Game!
@@ -13,6 +14,15 @@ public static class SetupWholeGame
     {
         if (!Quiet)
             EditorUtility.DisplayDialog(title, message, ok);
+    }
+
+    [MenuItem("Tools/Sanskar Campus/Create Fresh Golden-Hour Campus (1-Click)")]
+    public static void CreateFresh()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+        EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        RunAll();
     }
 
     [MenuItem("Tools/Sanskar Campus/Setup Whole Game (1-Click)")]

@@ -17,20 +17,38 @@ public static class SetupSanskarCampus
     public static void RunSetup()
     {
         // 1. Find the exported campus model (supports glTFast / UnityGLTF / FBX)
-        string[] guids = AssetDatabase.FindAssets("sanskar-campus");
-        GameObject campusPrefab = null;
-        foreach (string guid in guids)
+        string modelPath = "Assets/Models/sanskar-campus.glb";
+        GameObject campusPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+        if (campusPrefab == null)
         {
-            string path = AssetDatabase.GUIDToAssetPath(guid);
-            if (path.EndsWith(".glb") || path.EndsWith(".gltf") || path.EndsWith(".fbx"))
+            string[] guids = AssetDatabase.FindAssets("sanskar-campus");
+            foreach (string guid in guids)
             {
-                campusPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (campusPrefab != null) break;
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.EndsWith(".glb") || path.EndsWith(".gltf") || path.EndsWith(".fbx"))
+                {
+                    modelPath = path;
+                    campusPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    if (campusPrefab == null)
+                    {
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                        campusPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                    }
+                    if (campusPrefab == null)
+                    {
+                        foreach (Object sub in AssetDatabase.LoadAllAssetsAtPath(path))
+                        {
+                            if (sub is GameObject go && go.transform.parent == null) { campusPrefab = go; break; }
+                        }
+                    }
+                    if (campusPrefab != null) break;
+                }
             }
         }
 
         if (campusPrefab == null)
         {
+            Debug.LogError("[Sanskar Campus] Could not load 'Assets/Models/sanskar-campus.glb'. Ensure glTFast (com.unity.cloud.gltfast) is installed.");
             SetupWholeGame.ShowDialog(
                 "Campus Model Not Found",
                 "Please drag 'sanskar-campus.glb' into Assets/Models/ first (and install 'glTFast' via Package Manager: com.unity.cloud.gltfast), then click Auto-Setup again!",
@@ -43,9 +61,11 @@ public static class SetupSanskarCampus
         GameObject existing = GameObject.Find("SanskarCampus_Root");
         if (existing != null) Object.DestroyImmediate(existing);
 
-        GameObject campus = (GameObject)PrefabUtility.InstantiatePrefab(campusPrefab);
+        GameObject campus = PrefabUtility.InstantiatePrefab(campusPrefab) as GameObject;
+        if (campus == null) campus = Object.Instantiate(campusPrefab);
         campus.name = "SanskarCampus_Root";
         campus.transform.position = Vector3.zero;
+        campus.SetActive(true);
 
         // 3. Add MeshColliders to solid static meshes so the player walks smoothly on roads & hits walls
         int colliderCount = 0;
