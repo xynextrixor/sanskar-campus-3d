@@ -119,6 +119,132 @@ public static class SetupCampusGate
             Material m = (i % 2 == 0) ? curbBlack : curbWhite;
             CreateBox($"CurbBlock_{i}", curbGroup.transform, new Vector3(i * 1.4f, 0.14f, -12.8f), new Vector3(1.38f, 0.28f, 0.48f), m, true);
         }
+
+        // 8. N.H. 24 (Hapur Rd) Service Road, Jersey Medians & Walkable Steel Foot-Overbridge (FOB)!
+        BuildHighwayAndFootOverbridge(root.transform, curbWhite, curbBlack, ironMat, blueBanner, creamStone);
+    }
+
+    private static void BuildHighwayAndFootOverbridge(
+        Transform gateRoot, Material curbWhite, Material curbBlack, Material steelMat, Material roofBlue, Material concreteMat)
+    {
+        // Highway anchor in world space: (-94, 0, -96), rotated -0.24 rad (~-13.75 deg)
+        GameObject hw = new GameObject("NH24_HapurRd_And_FootOverbridge");
+        hw.transform.SetParent(gateRoot, false);
+        hw.transform.position = new Vector3(-94f, 0f, -96f);
+        hw.transform.rotation = Quaternion.Euler(0f, -0.24f * Mathf.Rad2Deg, 0f);
+
+        Material greenSign = MakeURP(new Color(0.06f, 0.42f, 0.20f), 0.25f, 0f);
+        Material whiteSteel = MakeURP(new Color(0.86f, 0.88f, 0.90f), 0.45f, 0.4f);
+        Material deckMat = MakeURP(new Color(0.55f, 0.56f, 0.58f), 0.2f, 0f);
+        Material apronMat = MakeURP(new Color(0.68f, 0.66f, 0.62f), 0.15f, 0f);
+
+        // 1. Concrete Service Apron in front of Sanskar Gate (connecting gate to highway)
+        CreateBox("Gate_Concrete_Apron", hw.transform, new Vector3(0f, 0.02f, 6.0f), new Vector3(42f, 0.04f, 16f), apronMat, false);
+
+        // 2. Black-and-White Jersey Barriers along NH-24:
+        //    - Service-to-Highway Divider (z = 1.2, leaving 12m opening right in front of gate x = -6..+6)
+        //    - Center Median Divider (z = -7.2)
+        //    - Far Side Outer Barrier (z = -16.2)
+        for (int i = -60; i <= 60; i++)
+        {
+            float bx = i * 1.6f;
+            Material bm = (Mathf.Abs(i) % 2 == 0) ? curbBlack : curbWhite;
+
+            if (Mathf.Abs(bx) > 7.5f)
+                CreateBox($"SvcBarrier_{i}", hw.transform, new Vector3(bx, 0.45f, 1.2f), new Vector3(1.56f, 0.90f, 0.55f), bm, true);
+
+            CreateBox($"CenterMedian_{i}", hw.transform, new Vector3(bx, 0.48f, -7.2f), new Vector3(1.56f, 0.96f, 0.65f), bm, true);
+            CreateBox($"FarBarrier_{i}",   hw.transform, new Vector3(bx, 0.45f, -16.2f), new Vector3(1.56f, 0.90f, 0.55f), bm, true);
+        }
+
+        // 3. Walkable Steel Pedestrian Foot-Overbridge (FOB) spanning NH-24 just left of gate (x = -24)
+        GameObject fob = new GameObject("NH24_FootOverbridge");
+        fob.transform.SetParent(hw.transform, false);
+        fob.transform.localPosition = new Vector3(-24f, 0f, -7.2f); // centered on highway median
+
+        float deckY = 5.6f;
+        float spanZ = 21.5f;
+        float deckW = 2.8f;
+
+        // Walkable Bridge Deck
+        CreateBox("BridgeDeck", fob.transform, new Vector3(0f, deckY, 0f), new Vector3(deckW, 0.28f, spanZ), deckMat, true);
+
+        // Blue Metal Bridge Roof
+        CreateBox("BridgeRoof", fob.transform, new Vector3(0f, deckY + 2.55f, 0f), new Vector3(deckW + 0.5f, 0.14f, spanZ + 0.4f), roofBlue, false);
+
+        // Steel Support Towers (College Side, Center Median, Far Side)
+        float[] towerZs = { spanZ * 0.5f - 0.6f, 0f, -spanZ * 0.5f + 0.6f };
+        foreach (float tz in towerZs)
+        {
+            CreateBox($"Tower_L_{tz}", fob.transform, new Vector3(-deckW * 0.48f, deckY * 0.5f, tz), new Vector3(0.24f, deckY, 0.24f), whiteSteel, true);
+            CreateBox($"Tower_R_{tz}", fob.transform, new Vector3( deckW * 0.48f, deckY * 0.5f, tz), new Vector3(0.24f, deckY, 0.24f), whiteSteel, true);
+        }
+
+        // Side Truss Railings & Vertical Truss Posts along Bridge
+        CreateBox("TrussTop_L", fob.transform, new Vector3(-deckW * 0.48f, deckY + 2.35f, 0f), new Vector3(0.12f, 0.12f, spanZ), whiteSteel, false);
+        CreateBox("TrussTop_R", fob.transform, new Vector3( deckW * 0.48f, deckY + 2.35f, 0f), new Vector3(0.12f, 0.12f, spanZ), whiteSteel, false);
+        CreateBox("TrussMid_L", fob.transform, new Vector3(-deckW * 0.48f, deckY + 1.15f, 0f), new Vector3(0.08f, 0.08f, spanZ), whiteSteel, true);
+        CreateBox("TrussMid_R", fob.transform, new Vector3( deckW * 0.48f, deckY + 1.15f, 0f), new Vector3(0.08f, 0.08f, spanZ), whiteSteel, true);
+        for (float z = -spanZ * 0.46f; z <= spanZ * 0.46f; z += 2.2f)
+        {
+            CreateBox($"Post_L_{z}", fob.transform, new Vector3(-deckW * 0.48f, deckY + 1.2f, z), new Vector3(0.10f, 2.35f, 0.10f), whiteSteel, false);
+            CreateBox($"Post_R_{z}", fob.transform, new Vector3( deckW * 0.48f, deckY + 1.2f, z), new Vector3(0.10f, 2.35f, 0.10f), whiteSteel, false);
+        }
+
+        // Green '1033' Helpline Sign on Bridge Truss
+        CreateBox("Sign_1033", fob.transform, new Vector3(deckW * 0.54f, deckY + 1.25f, 4.5f), new Vector3(0.08f, 1.4f, 1.8f), greenSign, false);
+        AddSignText("Text_1033", fob.transform, new Vector3(deckW * 0.60f, deckY + 1.25f, 4.5f), -90f, "1033", 0.09f, Color.white);
+
+        // Walkable Staircase Ramps on Both Sides (College Side +Z and Far Side -Z)
+        BuildFOBStairRamp("Stairs_CollegeSide", fob.transform, new Vector3(0f, 0f,  spanZ * 0.5f), +1f, deckY, deckW, concreteMat, whiteSteel, roofBlue);
+        BuildFOBStairRamp("Stairs_FarSide",     fob.transform, new Vector3(0f, 0f, -spanZ * 0.5f), -1f, deckY, deckW, concreteMat, whiteSteel, roofBlue);
+
+        // 4. Green Highway Overhead Direction Sign ('Hapur 21 | Moradabad 131')
+        GameObject hwSign = new GameObject("NH24_Direction_Sign");
+        hwSign.transform.SetParent(hw.transform, false);
+        hwSign.transform.localPosition = new Vector3(-34f, 0f, 1.5f);
+        CreateBox("SignPole",  hwSign.transform, new Vector3(0f, 3.2f, 0f),    new Vector3(0.24f, 6.4f, 0.24f), steelMat, true);
+        CreateBox("GreenBoard",hwSign.transform, new Vector3(0f, 5.2f, 0f),    new Vector3(4.6f, 2.0f, 0.16f), greenSign, false);
+        AddSignText("DirText", hwSign.transform, new Vector3(0f, 5.25f, -0.11f), 180f, "Hapur 21 km\nMoradabad 131 km", 0.065f, Color.white);
+    }
+
+    private static void BuildFOBStairRamp(
+        string name, Transform parent, Vector3 topEdge, float zDir, float height, float width,
+        Material stepMat, Material railMat, Material canopyMat)
+    {
+        GameObject sr = new GameObject(name);
+        sr.transform.SetParent(parent, false);
+        sr.transform.localPosition = topEdge;
+
+        float run = 9.5f;
+        float len = Mathf.Sqrt(run * run + height * height);
+        float pitchDeg = Mathf.Atan2(height, run) * Mathf.Rad2Deg;
+
+        // Smooth invisible walkable ramp collider so CharacterController walks up & down effortlessly
+        GameObject ramp = new GameObject("WalkableRampCollider");
+        ramp.transform.SetParent(sr.transform, false);
+        ramp.transform.localPosition = new Vector3(0f, height * 0.5f, zDir * run * 0.5f);
+        ramp.transform.localRotation = Quaternion.Euler(zDir * pitchDeg, 0f, 0f);
+        BoxCollider bc = ramp.AddComponent<BoxCollider>();
+        bc.size = new Vector3(width * 0.92f, 0.24f, len + 0.5f);
+
+        // Visible stair steps
+        int steps = 20;
+        for (int s = 0; s < steps; s++)
+        {
+            float t = (s + 0.5f) / steps;
+            float sy = height * (1f - t);
+            float sz = zDir * run * t;
+            CreateBox($"Step_{s}", sr.transform, new Vector3(0f, sy, sz), new Vector3(width * 0.90f, 0.24f, run / steps + 0.08f), stepMat, false);
+        }
+
+        // Angled Side Handrails & Canopy Roof over Stairs
+        CreateBox("Canopy", sr.transform, new Vector3(0f, height * 0.5f + 2.35f, zDir * run * 0.5f), new Vector3(width + 0.3f, 0.12f, len), canopyMat, false)
+            .transform.localRotation = Quaternion.Euler(zDir * pitchDeg, 0f, 0f);
+        CreateBox("Rail_L", sr.transform, new Vector3(-width * 0.46f, height * 0.5f + 1.0f, zDir * run * 0.5f), new Vector3(0.08f, 0.10f, len), railMat, false)
+            .transform.localRotation = Quaternion.Euler(zDir * pitchDeg, 0f, 0f);
+        CreateBox("Rail_R", sr.transform, new Vector3( width * 0.46f, height * 0.5f + 1.0f, zDir * run * 0.5f), new Vector3(0.08f, 0.10f, len), railMat, false)
+            .transform.localRotation = Quaternion.Euler(zDir * pitchDeg, 0f, 0f);
     }
 
     private static void BuildGatePillar(
@@ -227,7 +353,7 @@ public static class SetupCampusGate
         tm.color = color;
     }
 
-    private static void CreateBox(string name, Transform parent, Vector3 localPos, Vector3 localScale, Material mat, bool keepCollider)
+    private static GameObject CreateBox(string name, Transform parent, Vector3 localPos, Vector3 localScale, Material mat, bool keepCollider)
     {
         GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
         go.name = name;
@@ -240,6 +366,7 @@ public static class SetupCampusGate
         go.transform.localPosition = localPos;
         go.transform.localScale = localScale;
         go.GetComponent<Renderer>().sharedMaterial = mat;
+        return go;
     }
 
     private static Material MakeURP(Color color, float smoothness, float metallic)
