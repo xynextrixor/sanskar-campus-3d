@@ -6,19 +6,45 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="theme-color" content="#7c1d21" />
-    <title>Sanskar Educational Group — 3D Campus Map</title>
+    <title>Sanskar Educational Group — 3D Campus Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./src/style.css" />
   </head>
-  <body>
+  <body class="menu-active">
     <canvas id="campus-canvas"></canvas>
 
     <!-- Loading Splash -->
     <div id="loading-screen">
       <div class="loader-card">
-        <div class="loader-badge">SEG</div>
+        <div class="loader-badge">संस्कारः</div>
         <h1>Sanskar Educational Group</h1>
-        <p>Building 3D Campus Map · NH-09 Ghaziabad</p>
+        <p>Forging the Golden Campus · NH-24 Ghaziabad</p>
         <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- Cinematic Title Overlay -->
+    <div id="title-overlay">
+      <div class="title-content">
+        <div class="title-devanagari">संस्कारः</div>
+        <h1 class="title-main">SANSKAR</h1>
+        <h2 class="title-sub">THE CAMPUS EXPERIENCE · NH-24</h2>
+
+        <nav class="title-menu" aria-label="Main Menu">
+          <button id="menu-explore" class="title-btn primary">Explore Campus</button>
+          <button id="menu-aerial" class="title-btn">Aerial Tour</button>
+          <button id="menu-map" class="title-btn">Top-Down Map</button>
+        </nav>
+
+        <div class="title-controls">
+          <div class="ctrl-row"><span>MOUSE</span><span>Drag to look around</span></div>
+          <div class="ctrl-row"><span>W A S D</span><span>Walk or fly across campus</span></div>
+          <div class="ctrl-row"><span>SHIFT</span><span>Sprint / boost speed</span></div>
+          <div class="ctrl-row"><span>SPACE</span><span>Jump / ascend</span></div>
+          <div class="ctrl-row"><span>ESC</span><span>Menu</span></div>
+        </div>
       </div>
     </div>
 

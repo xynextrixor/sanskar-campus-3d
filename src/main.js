@@ -12,6 +12,10 @@ import { buildEnvironment } from './buildEnvironment.js';
 import { createMinimap } from './minimap.js';
 import { setMaxAnisotropy } from './textures.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const canvas = document.getElementById('campus-canvas');
 const loaderEl = document.getElementById('loading-screen');
@@ -31,6 +35,10 @@ const btnSprint = document.getElementById('btn-sprint');
 const btnUp = document.getElementById('btn-up');
 const btnDown = document.getElementById('btn-down');
 const minimapWrap = document.getElementById('minimap-wrap');
+const titleOverlay = document.getElementById('title-overlay');
+const menuExplore = document.getElementById('menu-explore');
+const menuAerial = document.getElementById('menu-aerial');
+const menuMap = document.getElementById('menu-map');
 
 const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 768;
 
@@ -101,7 +109,19 @@ const skyMesh = new THREE.Mesh(
 );
 scene.add(skyMesh);
 
-// Subtle warm glowing sun disc
+// ---------- POST-PROCESSING (Cinematic Bloom + ACES Output) ----------
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.38, // subtle warm bloom strength
+  0.55, // radius
+  0.80  // threshold so only sky/sun/lights glow
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+// Subtle warm glowing sun disc + halo
 const sunDisc = new THREE.Mesh(
   new THREE.SphereGeometry(18, 16, 16),
   new THREE.MeshBasicMaterial({ color: 0xfff5d8, fog: false })
@@ -189,17 +209,17 @@ const TIME_PRESETS = [
   },
   {
     name: 'Sunset',
-    skyTop: '#343b6b',
-    skyMid: '#c46a55',
-    skyHor: '#f5b06b',
-    fog: 0xdca07b,
-    fogDensity: 0.0024,
-    sunPos: [-190, 42, 40],
-    sunColor: 0xffa459,
-    sunInt: 1.9,
-    hemiInt: 0.62,
-    bulbInt: 1.5,
-    exposure: 1.0
+    skyTop: '#212b4f',
+    skyMid: '#b55d47',
+    skyHor: '#f7c27d',
+    fog: 0xdca16d,
+    fogDensity: 0.0023,
+    sunPos: [-200, 34, 65],
+    sunColor: 0xffb86c,
+    sunInt: 2.35,
+    hemiInt: 0.74,
+    bulbInt: 1.6,
+    exposure: 1.08
   },
   {
     name: 'Evening',
@@ -216,7 +236,7 @@ const TIME_PRESETS = [
     exposure: 0.92
   }
 ];
-let timeIndex = 1; // Noon default
+let timeIndex = 2; // Golden-hour Sunset default
 
 function applyTimePreset(idx) {
   const p = TIME_PRESETS[idx];
@@ -441,6 +461,26 @@ minimapWrap.addEventListener('click', () => {
   setMode(mode === 'map' ? 'walk' : 'map');
 });
 
+// ---------- CINEMATIC MENU STATE ----------
+let menuOpen = true;
+function openTitleMenu() {
+  menuOpen = true;
+  titleOverlay.classList.remove('hidden');
+  document.body.classList.add('menu-active');
+}
+function startExperience(targetMode) {
+  menuOpen = false;
+  titleOverlay.classList.add('hidden');
+  document.body.classList.remove('menu-active');
+  setMode(targetMode);
+  if (targetMode === 'fly') {
+    teleportTo({ x: -110, y: 42, z: -135 }, { x: 10, y: 6, z: 25 }, 'fly');
+  }
+}
+menuExplore.addEventListener('click', () => startExperience('walk'));
+menuAerial.addEventListener('click', () => startExperience('fly'));
+menuMap.addEventListener('click', () => startExperience('map'));
+
 // ---------- INPUT: KEYBOARD ----------
 const keys = new Set();
 let flyUpPressed = false;
@@ -448,6 +488,12 @@ let flyDownPressed = false;
 
 window.addEventListener('keydown', (e) => {
   const k = e.code;
+  if (k === 'Escape') {
+    if (menuOpen) startExperience(mode);
+    else openTitleMenu();
+    return;
+  }
+  if (menuOpen) return;
   keys.add(k);
   if (k === 'Space' && mode === 'walk' && player.grounded) {
     player.vy = 7.4;
@@ -750,11 +796,23 @@ function tick() {
   sunLight.target.position.set(snapX, 0, snapZ);
   sunLight.position.set(snapX + sunOffset[0], sunOffset[1], snapZ + sunOffset[2]);
 
-  syncCamera();
+  if (menuOpen) {
+    // Gentle cinematic camera breathing on the live 3D title screen
+    const t = clock.elapsedTime;
+    camera.position.set(
+      player.x + Math.sin(t * 0.18) * 2.4,
+      player.y + 1.8 + Math.sin(t * 0.25) * 0.35,
+      player.z + Math.cos(t * 0.18) * 1.4
+    );
+    camera.rotation.y = player.yaw + Math.sin(t * 0.14) * 0.04;
+    camera.rotation.x = player.pitch + 0.03;
+  } else {
+    syncCamera();
+  }
   envController.update(dt);
   groundCtrl.updateFountain(clock.elapsedTime);
   cloudGroup.position.x = (cloudGroup.position.x + dt * 2.2) % 300;
-  renderer.render(scene, camera);
+  composer.render();
   updateLabels();
 
   if (frameCount % 2 === 0) {
@@ -774,6 +832,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
 });
 
 // Hide splash cleanly after first frame
