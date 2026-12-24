@@ -22,6 +22,7 @@ using System.Reflection;
 /// </summary>
 public static class UpgradeCampusGraphics
 {
+    [MenuItem("Tools/Sanskar Campus/Upgrade Golden-Hour Graphics Only")]
     public static void UpgradeAll()
     {
         EnsureFolder("Assets/Materials");
@@ -255,17 +256,17 @@ public static class UpgradeCampusGraphics
         if (skyMat != null)
         {
             skyMat.SetFloat("_SunDisk", 2f);
-            skyMat.SetFloat("_SunSize", 0.032f);
-            skyMat.SetFloat("_SunSizeConvergence", 6f);
-            skyMat.SetFloat("_AtmosphereThickness", 0.62f);
-            skyMat.SetColor("_SkyTint", new Color(0.32f, 0.58f, 0.92f, 1f));
-            skyMat.SetColor("_GroundColor", new Color(0.24f, 0.34f, 0.20f, 1f));
-            skyMat.SetFloat("_Exposure", 1.15f);
+            skyMat.SetFloat("_SunSize", 0.048f);
+            skyMat.SetFloat("_SunSizeConvergence", 4.5f);
+            skyMat.SetFloat("_AtmosphereThickness", 1.35f);
+            skyMat.SetColor("_SkyTint", new Color(0.55f, 0.42f, 0.34f, 1f));
+            skyMat.SetColor("_GroundColor", new Color(0.24f, 0.18f, 0.12f, 1f));
+            skyMat.SetFloat("_Exposure", 1.18f);
             EditorUtility.SetDirty(skyMat);
             RenderSettings.skybox = skyMat;
         }
 
-        // Bright warm afternoon sun
+        // Low golden-hour sunset sun for dramatic shadows & rim glow
         Light sun = RenderSettings.sun;
         if (sun == null)
         {
@@ -276,22 +277,22 @@ public static class UpgradeCampusGraphics
         }
         if (sun != null)
         {
-            sun.transform.rotation = Quaternion.Euler(36f, -44f, 0f);
-            sun.color = new Color(1.0f, 0.95f, 0.86f);
-            sun.intensity = 2.6f;
+            sun.transform.rotation = Quaternion.Euler(14f, -48f, 0f);
+            sun.color = new Color(1.0f, 0.72f, 0.42f);
+            sun.intensity = 2.8f;
             sun.shadows = LightShadows.Soft;
-            sun.shadowStrength = 0.85f;
+            sun.shadowStrength = 0.88f;
             RenderSettings.sun = sun;
             EditorUtility.SetDirty(sun);
         }
 
-        // Soft daytime horizon fog
+        // Warm golden atmospheric horizon haze
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = new Color(0.76f, 0.83f, 0.90f);
-        RenderSettings.fogDensity = 0.0011f;
+        RenderSettings.fogColor = new Color(0.84f, 0.62f, 0.42f);
+        RenderSettings.fogDensity = 0.0022f;
         RenderSettings.ambientMode = AmbientMode.Skybox;
-        RenderSettings.ambientIntensity = 1.2f;
+        RenderSettings.ambientIntensity = 0.95f;
         RenderSettings.reflectionIntensity = 1.0f;
     }
 
@@ -312,21 +313,22 @@ public static class UpgradeCampusGraphics
         tm.mode.Override(TonemappingMode.ACES);
 
         var bloom = profile.Add<Bloom>(true);
-        bloom.threshold.Override(1.12f);
-        bloom.intensity.Override(0.28f);
-        bloom.scatter.Override(0.62f);
+        bloom.threshold.Override(0.88f);
+        bloom.intensity.Override(0.52f);
+        bloom.scatter.Override(0.72f);
+        bloom.tint.Override(new Color(1.0f, 0.88f, 0.70f));
 
         var color = profile.Add<ColorAdjustments>(true);
-        color.postExposure.Override(0.12f);
-        color.contrast.Override(14f);
+        color.postExposure.Override(0.15f);
+        color.contrast.Override(18f);
         color.saturation.Override(14f);
 
         var wb = profile.Add<WhiteBalance>(true);
-        wb.temperature.Override(9f);
+        wb.temperature.Override(22f);
 
         var vig = profile.Add<Vignette>(true);
-        vig.intensity.Override(0.18f);
-        vig.smoothness.Override(0.48f);
+        vig.intensity.Override(0.24f);
+        vig.smoothness.Override(0.52f);
 
         EditorUtility.SetDirty(profile);
 

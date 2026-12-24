@@ -13,11 +13,6 @@ public static class EnhanceCampus3D
     public static void Enhance()
     {
         GameObject campus = GameObject.Find("SanskarCampus_Root");
-        if (campus == null)
-        {
-            SetupWholeGame.ShowDialog("Campus Not Found", "Could not find 'SanskarCampus_Root' in the scene.", "OK");
-            return;
-        }
 
         // Clean up previous 3D enhancement pass so re-running never duplicates
         GameObject oldRoot = GameObject.Find("Campus_3D_Details");
@@ -29,10 +24,13 @@ public static class EnhanceCampus3D
         Texture2D grassNormal    = CreateGrainNormalMap(512, 3.6f, 99);
         Texture2D concreteNormal = CreateGrainNormalMap(256, 1.4f, 17);
 
-        int bumpedMaterials = Apply3DNormalsToCampus(campus, asphaltNormal, grassNormal, concreteNormal);
-
-        // 1b. Hide old GLB highway/median/ground-road meshes so they never cross our Unity NH-24 highway!
-        HideOldGLBHighwayAndRoads(campus);
+        int bumpedMaterials = 0;
+        if (campus != null)
+        {
+            bumpedMaterials = Apply3DNormalsToCampus(campus, asphaltNormal, grassNormal, concreteNormal);
+            // 1b. Hide old GLB highway/median/ground-road meshes so they never cross our Unity NH-24 highway!
+            HideOldGLBHighwayAndRoads(campus);
+        }
 
         // 2. Build solid URP Grass Ground + Asphalt Roads + Parking Lots + Dashed Lines
         int groundRoadsAdded = BuildUnityGroundAndRoads(detailsRoot.transform, grassNormal, asphaltNormal);
