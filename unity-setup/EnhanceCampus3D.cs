@@ -264,13 +264,22 @@ public static class EnhanceCampus3D
         CreateRoadSegment("Road_EastOuter", grRoot.transform, new Vector3(92f, 0.012f, 15f), new Vector3(174f, 0.024f, 8.5f), 90f, roadMat, lineMat, true);
         count++;
 
-        // 6. Main Gate Approach Road (x: -94, z: -90..-10, width: 12m)
-        CreateRoadSegment("Road_MainGateApproach", grRoot.transform, new Vector3(-94f, 0.013f, -50f), new Vector3(80f, 0.024f, 12f), 90f, roadMat, lineMat, true);
+        // 6. Main Gate Approach Road (x: -90, z: -76..-10, width: 11m)
+        CreateRoadSegment("Road_MainGateApproach", grRoot.transform, new Vector3(-90f, 0.013f, -43f), new Vector3(66f, 0.024f, 11f), 90f, roadMat, lineMat, true);
         count++;
 
-        // 7. N.H. 24 Highway (anchor -94, -96, angle 0.24 rad)
-        CreateRoadSegment("Road_NH24_Highway", grRoot.transform, new Vector3(-94f, 0.014f, -96f), new Vector3(520f, 0.026f, 24f), -0.24f * Mathf.Rad2Deg, roadMat, lineMat, true);
+        // 7. North Perimeter Road along north edge of Central Lawn & SCAP Quad (z = -60, x = -88..92)
+        CreateRoadSegment("Road_NorthPerimeter", grRoot.transform, new Vector3(2f, 0.012f, -60f), new Vector3(180f, 0.024f, 8.0f), 0f, roadMat, lineMat, true);
         count++;
+
+        // 8. N.H. 24 Highway (+0.24 rad in Unity Y-up tilts +X toward -Z, matching blueprint!)
+        CreateRoadSegment("Road_NH24_Highway", grRoot.transform, new Vector3(-94f, 0.014f, -96f), new Vector3(520f, 0.026f, 24f), +0.24f * Mathf.Rad2Deg, roadMat, lineMat, true);
+        count++;
+
+        // 9. Roundabout 1 (-84, 0) and Roundabout 2 (0, 0) green islands
+        CreateRoundaboutIsland("Roundabout_1_Island", grRoot.transform, new Vector3(-84f, 0.026f, 0f), 5.4f, grassMat);
+        CreateRoundaboutIsland("Roundabout_2_Island", grRoot.transform, new Vector3(  0f, 0.026f, 0f), 5.8f, grassMat);
+        count += 2;
 
         // 8. All 6 Parking Lots
         CreateNoColBox("Parking_MainGate",  grRoot.transform, new Vector3(-94f, 0.011f, -64f), new Vector3(24f, 0.022f, 18f), roadMat);
@@ -320,6 +329,19 @@ public static class EnhanceCampus3D
             r.receiveShadows = true;
         }
         return go;
+    }
+
+    private static void CreateRoundaboutIsland(string name, Transform parent, Vector3 pos, float radius, Material mat)
+    {
+        GameObject cyl = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        cyl.name = name;
+        Collider c = cyl.GetComponent<Collider>();
+        if (c != null) Object.DestroyImmediate(c);
+        cyl.transform.SetParent(parent, false);
+        cyl.transform.position = pos;
+        cyl.transform.localScale = new Vector3(radius * 2f, 0.05f, radius * 2f);
+        Renderer r = cyl.GetComponent<Renderer>();
+        if (r != null) r.sharedMaterial = mat;
     }
 
     private static Texture2D CreateGrassAlbedoTexture(int size)

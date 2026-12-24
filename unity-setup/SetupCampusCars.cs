@@ -106,9 +106,9 @@ public static class SetupCampusCars
         AddMovingCar("EastOuter_Car_02", trafficRoot.transform, new Vector3(90.0f, 0.02f, 92f),   new Vector3(90.0f, 0.02f, -64f), 0.70f, 9.1f, false, CarColors[0], false, useImported ? importedCars[0] : null);
         trafficCount += 2;
 
-        // 3. N.H. 24 Highway Traffic (diagonal outside Main Gate: anchor (-94, -96), angle 0.24 rad)
+        // 3. N.H. 24 Highway Traffic (diagonal outside Main Gate: anchor (-94, -96), +0.24 rad in Unity)
         Vector3 hwAnchor = new Vector3(-94f, 0.02f, -96f);
-        Quaternion hwRot = Quaternion.Euler(0f, -0.24f * Mathf.Rad2Deg, 0f);
+        Quaternion hwRot = Quaternion.Euler(0f, +0.24f * Mathf.Rad2Deg, 0f);
         for (int i = 0; i < 8; i++)
         {
             bool forward = (i % 2) == 0;

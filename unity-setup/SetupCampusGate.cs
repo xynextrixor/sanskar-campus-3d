@@ -128,11 +128,11 @@ public static class SetupCampusGate
     private static void BuildHighwayAndFootOverbridge(
         Transform gateRoot, Material curbWhite, Material curbBlack, Material steelMat, Material roofBlue, Material concreteMat)
     {
-        // Highway anchor in world space: (-94, 0, -96), rotated -0.24 rad (~-13.75 deg)
+        // Highway anchor in world space: (-94, 0, -96), rotated +0.24 rad (~+13.75 deg in Unity so +X tilts toward -Z!)
         GameObject hw = new GameObject("NH24_HapurRd_And_FootOverbridge");
         hw.transform.SetParent(gateRoot, false);
         hw.transform.position = new Vector3(-94f, 0f, -96f);
-        hw.transform.rotation = Quaternion.Euler(0f, -0.24f * Mathf.Rad2Deg, 0f);
+        hw.transform.rotation = Quaternion.Euler(0f, +0.24f * Mathf.Rad2Deg, 0f);
 
         Material greenSign = MakeURP(new Color(0.06f, 0.42f, 0.20f), 0.25f, 0f);
         Material whiteSteel = MakeURP(new Color(0.86f, 0.88f, 0.90f), 0.45f, 0.4f);
