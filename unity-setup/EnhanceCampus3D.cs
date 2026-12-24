@@ -31,6 +31,9 @@ public static class EnhanceCampus3D
 
         int bumpedMaterials = Apply3DNormalsToCampus(campus, asphaltNormal, grassNormal, concreteNormal);
 
+        // 1b. Hide old GLB highway/median/ground-road meshes so they never cross our Unity NH-24 highway!
+        HideOldGLBHighwayAndRoads(campus);
+
         // 2. Build solid URP Grass Ground + Asphalt Roads + Parking Lots + Dashed Lines
         int groundRoadsAdded = BuildUnityGroundAndRoads(detailsRoot.transform, grassNormal, asphaltNormal);
 
@@ -329,6 +332,25 @@ public static class EnhanceCampus3D
             r.receiveShadows = true;
         }
         return go;
+    }
+
+    private static void HideOldGLBHighwayAndRoads(GameObject campus)
+    {
+        foreach (Transform t in campus.GetComponentsInChildren<Transform>(true))
+        {
+            string low = t.name.ToLowerInvariant();
+            if (low.Contains("ground-and-roads") || low.Contains("highway") || low.Contains("median") || low.Contains("road"))
+            {
+                foreach (Renderer r in t.GetComponentsInChildren<Renderer>(true))
+                    r.enabled = false;
+            }
+        }
+        // Also hide any leftover static GLB cars/buses sitting out on the old highway (z < -85)
+        foreach (Renderer r in campus.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r.bounds.center.z < -82f && r.bounds.size.y < 3.5f && r.bounds.size.x < 12f)
+                r.enabled = false;
+        }
     }
 
     private static void CreateRoundaboutIsland(string name, Transform parent, Vector3 pos, float radius, Material mat)
