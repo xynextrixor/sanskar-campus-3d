@@ -8,6 +8,7 @@ using System.Collections.Generic;
 /// </summary>
 public static class SetupCampusGrass
 {
+    [MenuItem("Tools/Sanskar Campus/Add Heavy Grass Across Whole Grassland")]
     public static void AddGrass()
     {
         GameObject oldRoot = GameObject.Find("Campus_3D_Grass");
@@ -23,30 +24,50 @@ public static class SetupCampusGrass
         System.Random rng = new System.Random(2026);
         int count = 0;
 
+        bool NotOnRoad(Vector3 pos) =>
+            Mathf.Abs(pos.x) > 8.5f &&
+            Mathf.Abs(pos.z) > 8.5f &&
+            Mathf.Abs(pos.x + 96f) > 7.5f &&
+            Mathf.Abs(pos.x - 92f) > 7.5f &&
+            pos.z > -74f;
+
         // 1. Central Lawn (around Gazebo at -44, -36)
-        count += ScatterZone(grassRoot.transform, "CentralLawn", -75f, -13f, -55f, -17f, 450,
-            pos => Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-44f, -36f)) > 7.2f,
+        count += ScatterZone(grassRoot.transform, "CentralLawn", -86f, -10f, -68f, -10f, 1200,
+            pos => NotOnRoad(pos) && Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-44f, -36f)) > 7.5f,
             importedGrass, sharedMesh, grassMats, rng);
 
         // 2. Sports / Cricket Ground outer grass
-        count += ScatterZone(grassRoot.transform, "SportsGround", -80f, -16f, 16f, 88f, 420,
-            pos => Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-48f, 52f)) > 12f,
+        count += ScatterZone(grassRoot.transform, "SportsGround", -86f, -10f, 10f, 92f, 1200,
+            pos => NotOnRoad(pos) && Vector2.Distance(new Vector2(pos.x, pos.z), new Vector2(-48f, 52f)) > 11f,
             importedGrass, sharedMesh, grassMats, rng);
 
         // 3. SCAP Landscaped Quad
-        count += ScatterZone(grassRoot.transform, "SCAPQuad", 14f, 50f, -66f, -16f, 320,
-            pos => true,
+        count += ScatterZone(grassRoot.transform, "SCAPQuad", 10f, 82f, -68f, -10f, 900,
+            NotOnRoad, importedGrass, sharedMesh, grassMats, rng);
+
+        // 4. North & East Outer Green Belts
+        count += ScatterZone(grassRoot.transform, "NorthEastBelt", 10f, 145f, 10f, 115f, 1000,
+            pos => NotOnRoad(pos) && Mathf.Abs(pos.x - 80f) > 7f,
             importedGrass, sharedMesh, grassMats, rng);
 
-        // 4. Outer Campus Green Belts (North, East, West)
-        count += ScatterZone(grassRoot.transform, "NorthEastBelt", 15f, 110f, 12f, 85f, 260,
-            pos => Mathf.Abs(pos.x - 80f) > 7f && Mathf.Abs(pos.x - 92f) > 6f,
+        // 5. West Outer Grassland (left of West Spine Road)
+        count += ScatterZone(grassRoot.transform, "WestOuterGrass", -155f, -106f, -72f, 130f, 800,
+            NotOnRoad, importedGrass, sharedMesh, grassMats, rng);
+
+        // 6. South-East Exhibition & Pharmacy Grassland
+        count += ScatterZone(grassRoot.transform, "SouthEastGrass", 100f, 155f, -72f, 90f, 900,
+            NotOnRoad, importedGrass, sharedMesh, grassMats, rng);
+
+        // 7. Front Gate Green Strips (North of Service Road, avoiding Gate Apron)
+        count += ScatterZone(grassRoot.transform, "FrontGateLawns", -155f, 155f, -86f, -72f, 400,
+            pos => Mathf.Abs(pos.x + 74f) > 22f,
             importedGrass, sharedMesh, grassMats, rng);
 
         SetupWholeGame.ShowDialog(
-            "3D Grass Added!",
-            $"Scattered {count} 3D grass clumps across Central Lawn, Sports Ground & SCAP Quad!\n\n" +
-            "Press Ctrl+S to save, then hit PLAY!",
+            "Heavy Grass Added!",
+            $"Scattered {count} lush 3D grass clumps across the whole campus grassland" +
+            (useImported ? " using your Grass Asset!" : "!") +
+            "\n\nPress Ctrl+S to save, then hit PLAY!",
             "Awesome!"
         );
     }
@@ -76,7 +97,7 @@ public static class SetupCampusGrass
             if (!allowPos(pos)) continue;
 
             float yaw = (float)rng.NextDouble() * 360f;
-            float scale = 0.75f + (float)rng.NextDouble() * 0.75f;
+            float scale = 0.95f + (float)rng.NextDouble() * 0.90f;
 
             if (importedPrefabs.Count > 0)
             {

@@ -82,29 +82,8 @@ public static class SetupCampusCars
             }
         }
 
-        // 2. Moving Cars on Campus Internal Roads (Boulevard, Central Cross, West Spine, East Outer)
+        // 2. Moving cars inside campus internal roads removed (only parked cars + NH-24 highway traffic remain)
         int trafficCount = 0;
-
-        // Main Boulevard (East-West, 2 lanes at z = +2.4 and z = -2.4)
-        AddMovingCar("Boulevard_Car_01", trafficRoot.transform, new Vector3(-70f, 0.02f, 2.4f),  new Vector3(84f, 0.02f, 2.4f),  0.15f, 9.5f, false, CarColors[0], false, useImported ? importedCars[0] : null);
-        AddMovingCar("Boulevard_Car_02", trafficRoot.transform, new Vector3(84f, 0.02f, -2.4f),  new Vector3(-70f, 0.02f, -2.4f), 0.35f, 10.5f, false, CarColors[1], false, useImported ? importedCars[0] : null);
-        AddMovingCar("Boulevard_Car_03", trafficRoot.transform, new Vector3(-68f, 0.02f, 2.4f),  new Vector3(82f, 0.02f, 2.4f),  0.65f, 8.8f, false, CarColors[2], false, useImported ? importedCars[0] : null);
-        trafficCount += 3;
-
-        // Central Cross Road (North-South at x = +2.2 and x = -2.2)
-        AddMovingCar("CrossRoad_Car_01", trafficRoot.transform, new Vector3(2.2f, 0.02f, -56f),  new Vector3(2.2f, 0.02f, 122f),  0.20f, 9.2f, false, CarColors[4], false, useImported ? importedCars[0] : null);
-        AddMovingCar("CrossRoad_Car_02", trafficRoot.transform, new Vector3(-2.2f, 0.02f, 122f), new Vector3(-2.2f, 0.02f, -56f), 0.55f, 8.5f, false, CarColors[5], false, useImported ? importedCars[0] : null);
-        trafficCount += 2;
-
-        // West Spine Road (North-South at x = -96 +/- 2.1)
-        AddMovingCar("WestSpine_Car_01", trafficRoot.transform, new Vector3(-93.9f, 0.02f, -54f), new Vector3(-93.9f, 0.02f, 134f), 0.10f, 9.0f, false, CarColors[3], false, useImported ? importedCars[0] : null);
-        AddMovingCar("WestSpine_Car_02", trafficRoot.transform, new Vector3(-98.1f, 0.02f, 134f), new Vector3(-98.1f, 0.02f, -54f), 0.50f, 9.6f, false, CarColors[6], false, useImported ? importedCars[0] : null);
-        trafficCount += 2;
-
-        // East Outer Road (North-South at x = 92 +/- 2.0)
-        AddMovingCar("EastOuter_Car_01", trafficRoot.transform, new Vector3(94.0f, 0.02f, -64f),  new Vector3(94.0f, 0.02f, 92f),  0.25f, 8.4f, false, CarColors[1], false, useImported ? importedCars[0] : null);
-        AddMovingCar("EastOuter_Car_02", trafficRoot.transform, new Vector3(90.0f, 0.02f, 92f),   new Vector3(90.0f, 0.02f, -64f), 0.70f, 9.1f, false, CarColors[0], false, useImported ? importedCars[0] : null);
-        trafficCount += 2;
 
         // 3. N.H. 24 Highway Traffic (diagonal outside Main Gate: anchor (-94, -96), +0.24 rad in Unity)
         Vector3 hwAnchor = new Vector3(-94f, 0.02f, -96f);
@@ -132,6 +111,33 @@ public static class SetupCampusCars
             $"• Added {trafficCount} moving cars & college buses on campus roads and N.H. 24!\n\n" +
             "Press Ctrl+S to save, then hit PLAY to see them drive!",
             "Awesome!"
+        );
+    }
+
+    [MenuItem("Tools/Sanskar Campus/Remove Running Cars Inside College")]
+    public static void RemoveInsideCollegeTraffic()
+    {
+        GameObject trafficRoot = GameObject.Find("Campus_RoadTraffic");
+        if (trafficRoot == null)
+        {
+            SetupWholeGame.ShowDialog("Done", "No running cars found inside the college.", "OK");
+            return;
+        }
+
+        int removed = 0;
+        for (int i = trafficRoot.transform.childCount - 1; i >= 0; i--)
+        {
+            Transform child = trafficRoot.transform.GetChild(i);
+            if (!child.name.StartsWith("NH24_"))
+            {
+                Object.DestroyImmediate(child.gameObject);
+                removed++;
+            }
+        }
+        SetupWholeGame.ShowDialog(
+            "College Running Cars Removed",
+            $"Removed {removed} moving cars from inside the college.\nAll parked cars in parking lots and NH-24 highway traffic were kept!",
+            "OK"
         );
     }
 
