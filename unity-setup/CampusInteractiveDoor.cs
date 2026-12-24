@@ -1,4 +1,7 @@
 using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 /// <summary>
 /// Hinged interactive door that smoothly swings open when the player approaches (or presses E).
@@ -40,7 +43,12 @@ public class CampusInteractiveDoor : MonoBehaviour
         else if (dist > triggerDistance + 1.4f)
             isOpen = false;
 
-        if (dist < triggerDistance + 1.2f && Input.GetKeyDown(KeyCode.E))
+#if ENABLE_INPUT_SYSTEM
+        bool ePressed = Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
+#else
+        bool ePressed = Input.GetKeyDown(KeyCode.E);
+#endif
+        if (dist < triggerDistance + 1.2f && ePressed)
             isOpen = !isOpen;
 
         Quaternion target = isOpen ? openRot : closedRot;
