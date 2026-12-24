@@ -28,8 +28,11 @@ public static class SetupWholeGame
             // 2. Golden URP Graphics, SSAO, Shadows, Ground & Safety Collider
             UpgradeCampusGraphics.UpgradeAll();
 
-            // 3. 3D Normal Maps, Roof Ledges, Curbs, Streetlights & Main Gate Arch
+            // 3. 3D Normal Maps, Ground, Roads, Curbs & Streetlights
             EnhanceCampus3D.Enhance();
+
+            // 3b. Real Sanskar Educational Group Entry Gate (Arch, Courses Banner, Billboards, Fence & Guard Booth)
+            SetupCampusGate.Setup();
 
             // 4. Real Oak Trees (zero pink)
             ReplaceCampusTrees.PlaceTrees();

@@ -37,10 +37,7 @@ public static class EnhanceCampus3D
         // 3. Add 3D Raised Road Curbs + Glowing Streetlights along Main Boulevard & Cross Road
         int propsAdded = AddCurbsAndStreetlights(detailsRoot.transform);
 
-        // 4. Add 3D Main Gate Entrance Arch (x = -94, z = -76)
-        AddMainGateArch(detailsRoot.transform);
-
-        // 5. Boost SSAO contact shadows & sun crispness for strong 3D depth
+        // 4. Boost SSAO contact shadows & sun crispness for strong 3D depth
         Boost3DShadowsAndAO();
 
         AssetDatabase.SaveAssets();
