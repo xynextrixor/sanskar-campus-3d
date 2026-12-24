@@ -104,7 +104,7 @@ public static class SetupCampusDoorsAndInteriors
         pl.intensity = 18f;
         pl.color = new Color(1.0f, 0.94f, 0.82f);
 
-        // 4 Perimeter Wall Colliders (with a 2.6m doorway gap on the side matching doorPos!)
+        // 4 Perimeter Wall Colliders (invisible so the real brick/window GLB building facade stays visible outside!)
         float halfX = b.size.x * 0.5f;
         float halfZ = b.size.z * 0.5f;
         float wallH = b.size.y;
@@ -115,10 +115,10 @@ public static class SetupCampusDoorsAndInteriors
         bool doorOnWest  = b.doorPos.x < b.center.x - halfX * 0.5f;
         bool doorOnEast  = b.doorPos.x > b.center.x + halfX * 0.5f;
 
-        BuildWallWithOptionalDoor("Wall_North", bRoot.transform, new Vector3(b.center.x, wallH * 0.5f, b.center.z - halfZ), b.size.x, wallH, wallT, true, doorOnNorth, wallMat);
-        BuildWallWithOptionalDoor("Wall_South", bRoot.transform, new Vector3(b.center.x, wallH * 0.5f, b.center.z + halfZ), b.size.x, wallH, wallT, true, doorOnSouth, wallMat);
-        BuildWallWithOptionalDoor("Wall_West",  bRoot.transform, new Vector3(b.center.x - halfX, wallH * 0.5f, b.center.z), b.size.z, wallH, wallT, false, doorOnWest, wallMat);
-        BuildWallWithOptionalDoor("Wall_East",  bRoot.transform, new Vector3(b.center.x + halfX, wallH * 0.5f, b.center.z), b.size.z, wallH, wallT, false, doorOnEast, wallMat);
+        BuildWallWithOptionalDoor("Wall_North", bRoot.transform, new Vector3(b.center.x, wallH * 0.5f, b.center.z - halfZ), b.size.x, wallH, wallT, true, doorOnNorth);
+        BuildWallWithOptionalDoor("Wall_South", bRoot.transform, new Vector3(b.center.x, wallH * 0.5f, b.center.z + halfZ), b.size.x, wallH, wallT, true, doorOnSouth);
+        BuildWallWithOptionalDoor("Wall_West",  bRoot.transform, new Vector3(b.center.x - halfX, wallH * 0.5f, b.center.z), b.size.z, wallH, wallT, false, doorOnWest);
+        BuildWallWithOptionalDoor("Wall_East",  bRoot.transform, new Vector3(b.center.x + halfX, wallH * 0.5f, b.center.z), b.size.z, wallH, wallT, false, doorOnEast);
 
         // Furnish with Classroom/Office Desks + Whiteboard
         CreateBox("Whiteboard", bRoot.transform, new Vector3(b.center.x, 2.0f, b.center.z + (doorOnSouth ? -halfZ + 0.3f : halfZ - 0.3f)), new Vector3(3.6f, 1.4f, 0.12f), boardMat, false);
@@ -136,12 +136,12 @@ public static class SetupCampusDoorsAndInteriors
     }
 
     private static void BuildWallWithOptionalDoor(
-        string name, Transform parent, Vector3 wallCenter, float length, float height, float thickness, bool alongX, bool hasDoor, Material wallMat)
+        string name, Transform parent, Vector3 wallCenter, float length, float height, float thickness, bool alongX, bool hasDoor)
     {
         if (!hasDoor)
         {
             Vector3 scale = alongX ? new Vector3(length, height, thickness) : new Vector3(thickness, height, length);
-            CreateBox(name, parent, wallCenter, scale, wallMat, true);
+            CreateInvisibleCollider(name, parent, wallCenter, scale);
             return;
         }
 
@@ -153,15 +153,24 @@ public static class SetupCampusDoorsAndInteriors
         Vector3 rightPos = wallCenter + (alongX ? new Vector3( offset, 0f, 0f) : new Vector3(0f, 0f,  offset));
         Vector3 sideScale = alongX ? new Vector3(sideLen, height, thickness) : new Vector3(thickness, height, sideLen);
 
-        CreateBox(name + "_L", parent, leftPos, sideScale, wallMat, true);
-        CreateBox(name + "_R", parent, rightPos, sideScale, wallMat, true);
+        CreateInvisibleCollider(name + "_L", parent, leftPos, sideScale);
+        CreateInvisibleCollider(name + "_R", parent, rightPos, sideScale);
 
         // Header above door
         float doorH = 2.5f;
         float headerH = Mathf.Max(0.4f, height - doorH);
         Vector3 headerPos = new Vector3(wallCenter.x, doorH + headerH * 0.5f, wallCenter.z);
         Vector3 headerScale = alongX ? new Vector3(gap, headerH, thickness) : new Vector3(thickness, headerH, gap);
-        CreateBox(name + "_Header", parent, headerPos, headerScale, wallMat, true);
+        CreateInvisibleCollider(name + "_Header", parent, headerPos, headerScale);
+    }
+
+    private static void CreateInvisibleCollider(string name, Transform parent, Vector3 localPos, Vector3 localScale)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = localPos;
+        BoxCollider bc = go.AddComponent<BoxCollider>();
+        bc.size = localScale;
     }
 
     private static void PlaceInteractiveDoubleDoor(Transform parent, Vector3 pos, float yaw, GameObject doorFbx, Material doorMat, Material knobMat)

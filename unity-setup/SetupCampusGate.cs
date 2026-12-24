@@ -16,7 +16,7 @@ public static class SetupCampusGate
         GameObject oldGate = GameObject.Find("Sanskar_Real_EntryGate");
         if (oldGate != null) Object.DestroyImmediate(oldGate);
 
-        // Hide the old GLB gate meshes near (-94, -76) so only the new real gate appears!
+        // Hide the old GLB gate, gold arch, and old box cars near (-94, -76) so only the new real gate appears!
         GameObject campus = GameObject.Find("SanskarCampus_Root");
         if (campus != null)
         {
@@ -25,7 +25,8 @@ public static class SetupCampusGate
                 string low = r.gameObject.name.ToLowerInvariant();
                 Vector3 c = r.bounds.center;
                 float distToGate = Vector2.Distance(new Vector2(c.x, c.z), new Vector2(-94f, -76f));
-                if (low.Contains("gate") || (distToGate < 14f && r.bounds.size.y > 1.5f && r.bounds.size.x < 30f))
+                if (low.Contains("gate") || low.Contains("arch") ||
+                    (distToGate < 24f && r.bounds.size.y > 0.6f && r.bounds.size.x < 35f && r.bounds.size.z < 35f))
                 {
                     r.gameObject.SetActive(false);
                 }
